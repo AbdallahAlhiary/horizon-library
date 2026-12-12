@@ -77,4 +77,19 @@ class SecurityRegressionTest extends TestCase
             ->assertStatus(419);
         $this->assertSame('active', $member->fresh()->status->value);
     }
+
+    public function test_one_account_cannot_flood_the_database_with_changes(): void
+    {
+        $this->freezeSecond();
+        $member = $this->member();
+
+        foreach (range(1, 60) as $_) {
+            $this->actingAs($member)->post(route('notices.read'))->assertRedirect();
+        }
+        $this->actingAs($member)->post(route('notices.read'))->assertTooManyRequests();
+
+        // Reading is not limited, and another account is unaffected.
+        $this->actingAs($member)->get(route('portal'))->assertOk();
+        $this->actingAs($this->member())->post(route('notices.read'))->assertRedirect();
+    }
 }

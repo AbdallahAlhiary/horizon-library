@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Domain\Demo\DemoAccounts;
 use App\Enums\AccountStatus;
 use App\Models\Title;
 use App\Models\User;
@@ -116,8 +117,16 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $email = Str::transliterate(Str::lower((string) $request->input(Fortify::username())));
 
+            $perMachine = Limit::perMinute(5)->by('ip:'.$email.'|'.$request->ip())->response($this->lockedOut(...));
+
+            // The public demo's shared accounts have published passwords, so an hourly cap
+            // per account protects nothing and would let one visitor lock out everyone.
+            if (DemoAccounts::enabled() && in_array($email, DemoAccounts::EMAILS, true)) {
+                return [$perMachine];
+            }
+
             return [
-                Limit::perMinute(5)->by('ip:'.$email.'|'.$request->ip())->response($this->lockedOut(...)),
+                $perMachine,
                 Limit::perHour(20)->by('account:'.$email)->response($this->lockedOut(...)),
             ];
         });

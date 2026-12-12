@@ -93,4 +93,31 @@ class DemoModeTest extends TestCase
 
         $this->assertSame(AccountStatus::Suspended, $this->demoLibrarian->fresh()->status);
     }
+
+    public function test_many_visitors_can_sign_in_to_a_shared_demo_account(): void
+    {
+        $this->freezeSecond();
+
+        // Thirty visitors from different machines, some mistyping first: never locked out.
+        foreach (range(1, 30) as $visitor) {
+            $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$visitor}"])
+                ->post(route('login.store'), ['email' => 'member@horizon.test', 'password' => 'wrong-password'])
+                ->assertSessionHasErrors('email');
+            $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$visitor}"])
+                ->post(route('login.store'), ['email' => 'member@horizon.test', 'password' => 'password'])
+                ->assertSessionHasNoErrors();
+            $this->assertAuthenticatedAs($this->demoMember);
+            auth()->logout();
+        }
+
+        // One machine guessing quickly is still stopped.
+        foreach (range(1, 5) as $attempt) {
+            $this->withServerVariables(['REMOTE_ADDR' => '10.0.9.9'])
+                ->post(route('login.store'), ['email' => 'member@horizon.test', 'password' => 'wrong-password']);
+        }
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.9.9'])
+            ->post(route('login.store'), ['email' => 'member@horizon.test', 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
 }

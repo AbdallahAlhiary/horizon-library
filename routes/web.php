@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'welcome'])->name('home');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'throttle:changes'])->group(function () {
     Route::get('dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
 
     // Everyone signed in: the catalogue, renewals and holds (services check whose they are).
