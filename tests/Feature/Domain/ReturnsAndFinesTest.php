@@ -93,8 +93,8 @@ class ReturnsAndFinesTest extends TestCase
         $this->fines()->recordPayment($this->librarian, $fine, 1500);
         $this->assertRule('amount', fn () => $this->fines()->recordPayment($this->librarian, $fine, 501));
         $this->assertRule('amount', fn () => $this->fines()->recordPayment($this->librarian, $fine, 0));
-        $this->assertRule('waiver_note', fn () => $this->fines()->waive($this->librarian, $fine, 500, ' '));
-        $this->fines()->waive($this->librarian, $fine, 500, 'Book was returned through the drop box on time');
+        $this->assertRule('waiver_note', fn () => $this->fines()->waive($this->admin, $fine, 500, ' '));
+        $this->fines()->waive($this->admin, $fine, 500, 'Book was returned through the drop box on time');
 
         $this->assertSame(0, $fine->refresh()->outstandingMinor());
     }
@@ -114,5 +114,18 @@ class ReturnsAndFinesTest extends TestCase
         $this->travel(21 + $days)->days();
 
         return $this->giveBack($title)->fine;
+    }
+
+    public function test_only_administrators_can_waive_fines(): void
+    {
+        $fine = $this->overdueFine(4);
+
+        $this->assertThrows(fn () => $this->fines()->waive($this->librarian, $fine, 100, 'Returned through the drop box'), AuthorizationException::class);
+        $this->assertSame(1000, $fine->refresh()->outstandingMinor());
+
+        $this->fines()->waive($this->admin, $fine, 100, 'Returned through the drop box');
+        $audit = \App\Models\AuditEvent::query()->where('action', 'fine.waiver')->firstOrFail();
+        $this->assertSame($this->admin->id, $audit->actor_id);
+        $this->assertSame('Returned through the drop box', $audit->details['note']);
     }
 }

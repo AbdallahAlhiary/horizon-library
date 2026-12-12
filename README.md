@@ -27,7 +27,8 @@ Built with Laravel 13, PostgreSQL, and React with TypeScript through Inertia.
   after the renewal limit.
 - **Returns** always use the server's clock. A late return is fined per day up
   to the cap for that loan.
-- **Fines** are settled by payments and waivers (a waiver needs a note). Neither
+- **Fines** are settled by payments, which librarians record, and waivers,
+  which only administrators can grant, with a written reason. Neither
   fines nor settlements can be edited or deleted, and settlements can never
   exceed the fine.
 - **Copies** move between available, in repair, lost and withdrawn by hand; on

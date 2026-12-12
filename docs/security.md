@@ -11,7 +11,8 @@ database and the deployment configuration.
 | Search the catalogue | ✓ | ✓ | ✓ |
 | Place or cancel own holds, renew own loans | ✓ | ✓ (for anyone) | ✓ (for anyone) |
 | Issue and return loans, overrides | | ✓ | ✓ |
-| Record payments and waivers | | ✓ | ✓ |
+| Record payments | | ✓ | ✓ |
+| Waive fines (with a written reason) | | | ✓ |
 | Catalogue and copies | | ✓ | ✓ |
 | Register, suspend or reset members | | ✓ | ✓ |
 | Create, suspend, reset or change staff | | | ✓ |
@@ -84,8 +85,9 @@ rights.
    could disable triggers. In hosting, migrations should run as the owner and
    the app as a role with only `SELECT, INSERT, UPDATE` (and `DELETE` on
    sessions, cache and jobs).
-3. **Two-factor for administrators.** It is optional for everyone today.
-   Requiring it for administrators is a reasonable next step.
+3. **Two-factor for administrators.** Optional in the public demo so visitors
+   can try the administrator account. A real deployment must require it for
+   every administrator account.
 4. **CSP in the browser.** The policy is covered by tests at header level;
    checking every page in real browsers belongs with the frontend stage.
 5. **Container image.** The Dockerfile could not be built in the development

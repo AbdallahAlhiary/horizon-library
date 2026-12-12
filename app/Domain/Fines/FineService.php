@@ -28,9 +28,11 @@ final class FineService
         return $this->settle($staff, $fine, SettlementKind::Payment, $amountMinor, null);
     }
 
-    public function waive(User $staff, Fine $fine, int $amountMinor, string $note): FineSettlement
+    /** Only an administrator may forgive an amount; the written reason is kept with the waiver and in the audit log. */
+    public function waive(User $admin, Fine $fine, int $amountMinor, string $note): FineSettlement
     {
-        Guard::staff($staff);
+        Guard::admin($admin);
+        $staff = $admin;
         $note = trim($note);
         if (mb_strlen($note) < 5) {
             throw new RuleViolation('waiver_note', 'Explain the waiver in a short note (at least 5 characters).');

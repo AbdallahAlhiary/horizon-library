@@ -68,6 +68,13 @@ back to the open shelf.
 - New copies, and copies coming back from repair, serve the queue before the
   open shelf.
 
+## Fines
+
+Librarians record payments. Only administrators can waive an amount, and every
+waiver needs a written reason (at least five characters), kept with the waiver
+and in the audit log. No payment or waiver can exceed what is outstanding, and
+none can be edited or deleted afterwards.
+
 ## Copies
 
 Staff can set a copy to available, in repair, lost or withdrawn, but not while
