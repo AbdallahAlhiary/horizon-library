@@ -26,7 +26,10 @@ Built with Laravel 13, PostgreSQL, and React with TypeScript through Inertia.
 - **Administration**: staff accounts, lending rules per membership, closed days
   and the audit log.
 
-![The catalogue on a phone in dark mode](docs/screenshots/catalogue-phone-dark.png)
+<p>
+  <img src="docs/screenshots/title.png" alt="A title with its copies and holds queue, as a librarian sees it" width="62%">
+  <img src="docs/screenshots/my-library-phone-dark.png" alt="A member's loans, holds, fines and notices on a phone in dark mode" width="26%">
+</p>
 
 ## What it does
 
@@ -43,14 +46,16 @@ Built with Laravel 13, PostgreSQL, and React with TypeScript through Inertia.
   closing time on the last pickup day and the copy passes to the next member.
 - **Renewals** are refused while someone is waiting, once an item is overdue, or
   after the renewal limit.
-- **Returns** always use the server's clock. A late return is fined per day up
-  to the cap for that loan.
+- **Returns** always use the server's clock. A late return is fined for each
+  open day it is late, up to the cap for that loan.
 - **Fines** are settled by payments, which librarians record, and waivers,
   which only administrators can grant, with a written reason. Neither
   fines nor settlements can be edited or deleted, and settlements can never
   exceed the fine.
 - **Copies** move between available, in repair, lost and withdrawn by hand; on
-  loan and on the hold shelf follow only from loans and holds.
+  loan and on the hold shelf follow only from loans and holds. If the last copy
+  that could serve a holds queue is lost or withdrawn, the waiting members'
+  holds are cancelled and they are told why.
 - **Accounts:** there is no public sign-up. Staff register members; only
   administrators manage staff; the last active administrator cannot be
   suspended or demoted.
@@ -61,21 +66,33 @@ include real races between parallel processes.
 
 ## Running it locally
 
-Requirements: PHP 8.3 or later with `pdo_pgsql`, Composer, Node 22, and
-PostgreSQL 16 or later.
+Requirements: PHP 8.3 or later with `pdo_pgsql` (CI and the container use
+8.4), Composer, Node 22, and PostgreSQL 16 or later (CI uses 18).
+
+The app connects as a role that can only read and write rows; migrations run
+as the schema owner. Locally both can be the same role, but using two catches
+queries that need more rights than production allows:
+
+```sql
+CREATE ROLE horizon_app LOGIN PASSWORD 'horizon_app';
+CREATE DATABASE horizon;            -- owned by your usual superuser or owner role
+GRANT CONNECT ON DATABASE horizon TO horizon_app;
+```
 
 ```bash
-cp .env.example .env              # then fill in DB_USERNAME and DB_PASSWORD
+cp .env.example .env        # DB_USERNAME/PASSWORD = app role, DB_MIGRATION_* = owner
 composer install
 npm ci
 php artisan key:generate
-php artisan migrate --seed        # builds the demo library
+php artisan migrate --database=pgsql_migrations
+php artisan db:seed         # the demo library
 npm run build
 php artisan serve
 ```
 
-Demo accounts (password `password` locally, or `DEMO_PASSWORD` if set). Set
-`DEMO_SHOW_ACCOUNTS=true` to list them on the sign-in page:
+Demo accounts use the password `password` locally (or `DEMO_PASSWORD` if set).
+Set `DEMO_SHOW_ACCOUNTS=true` with `DEMO_MODE=true` to list them on the
+sign-in page:
 
 | Role          | Email                    |
 | ------------- | ------------------------ |
@@ -84,7 +101,8 @@ Demo accounts (password `password` locally, or `DEMO_PASSWORD` if set). Set
 | Member        | `member@horizon.test`    |
 
 People in the demo are fictional. Books are real titles with their published
-details.
+details. See [the demo policy](docs/demo.md) for what the public demo protects
+and how it resets.
 
 Time-based upkeep (expiring holds, reminders) runs hourly through the
 scheduler, `php artisan schedule:work`, and also after the first request that
@@ -93,32 +111,52 @@ finds it more than an hour stale, so a host that sleeps still catches up.
 ## Tests and checks
 
 ```bash
-php artisan test              # unit, feature and concurrency tests (needs PostgreSQL)
+php artisan test              # 180 unit, feature and concurrency tests (PostgreSQL)
 vendor/bin/phpstan analyse    # static analysis, level 7
 vendor/bin/pint --test        # PHP style
 npm run check && npm run types:check
-npm run test:e2e              # browser tests, see below
+scripts/e2e.sh                # 28 browser tests each in Chromium, Firefox and WebKit
+scripts/docker-smoke.sh       # 25 checks against the built container image
 ```
 
-Tests run against PostgreSQL, using the `horizon_test` database from
-`phpunit.xml`. The concurrency tests fork worker processes, so they need the
-`pcntl` extension (Linux and macOS).
+The tests run on PostgreSQL as a least-privilege role, the same way the app
+runs in production; the concurrency tests fork processes and need `pcntl`.
+GitHub Actions runs all of it on PHP 8.4 and PostgreSQL 18, plus dependency
+audits, a migrate, roll back and re-migrate check, and the production image
+build. Details in [docs/testing.md](docs/testing.md).
 
-The browser tests (`tests/e2e`, Playwright) run against the app at
-`E2E_BASE_URL` (default `http://127.0.0.1:8000`) in Chromium, Firefox and
-WebKit. They lend, return and settle fines for real, so `scripts/e2e.sh`
-reseeds the database before each browser. They cover the desk, holds,
-payments and waivers, role boundaries, keyboard use, axe accessibility scans
-in light and dark, layouts at phone, tablet and laptop widths, and the content
-security policy. Install the browsers with `npx playwright install`, or set
-`PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:v1.65.2-noble` to run them in
-Docker.
+## Deployment
+
+One Docker service (FrankenPHP) and a PostgreSQL database. On start the
+container validates its environment, migrates as the schema owner, and
+prepares the demo when demo mode is on; it refuses to start rather than reset
+data it did not create. The intended free hosting is Render plus Neon;
+[docs/deployment.md](docs/deployment.md) covers the variables, database roles,
+free-tier limits, first deployment and rollback.
+
+## Known limitations
+
+- Two-factor authentication is optional, including for administrators, so the
+  public demo can be tried. A real deployment should require it for
+  administrators; this is not built.
+- No email. Notices (holds ready, due soon, overdue) appear in the app only,
+  and passwords are reset at the desk.
+- One library, one currency (Jordanian dinar, three decimals) and one time
+  zone. No branches, transfers or acquisitions.
+- No barcode label printing or scanner configuration; a USB scanner that types
+  the barcode and presses Enter works with the desk fields.
+- On free hosting the first visit after 15 idle minutes waits about a minute
+  while the service wakes.
+- Payments are recorded, not taken: there is no card processing.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md)
+- [Architecture and data model](docs/architecture.md)
 - [Circulation rules](docs/circulation-rules.md)
 - [Security](docs/security.md)
+- [Testing](docs/testing.md)
+- [Deployment and rollback](docs/deployment.md)
+- [The public demo](docs/demo.md)
 - [Interface design](docs/frontend-design-notes.md)
 - [Decisions](docs/adr/)
 

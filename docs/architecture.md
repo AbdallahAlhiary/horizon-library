@@ -5,12 +5,21 @@ pages are rendered through Inertia, so there is no separate public API to
 secure: every request goes through the same session, CSRF protection and
 route guards.
 
-```
-Browser ── HTTPS ── FrankenPHP (Laravel 13, PHP 8.4) ── PostgreSQL
-                        │
-                        ├── routes + middleware   sign-in, roles, headers, catch-up
-                        ├── app/Domain            the library rules
-                        └── resources/js          React + TypeScript pages (Inertia)
+```mermaid
+flowchart LR
+    browser["Browser<br/>React 19 + TypeScript<br/>(Inertia pages)"]
+    subgraph container["Docker container (FrankenPHP, PHP 8.4)"]
+        mw["Routes and middleware<br/>sign-in, roles, CSRF,<br/>security headers, rate limits"]
+        http["Controllers and presenters<br/>app/Http"]
+        domain["Domain services<br/>app/Domain"]
+        start["docker/start.sh<br/>preflight, migrate, demo:prepare"]
+    end
+    subgraph pg["PostgreSQL 18"]
+        tables["Tables, constraints<br/>and triggers"]
+    end
+    browser -- "HTTPS, session cookie" --> mw --> http --> domain
+    domain -- "app role: rows only" --> tables
+    start -- "owner role: schema" --> tables
 ```
 
 ## Layers
@@ -70,6 +79,59 @@ then holds and loans**. Locking the title serialises its holds queue; locking
 the member serialises their loan count. See
 [ADR 0002](adr/0002-hold-shelf-and-queue.md).
 
+## Data model
+
+Users hold all three roles; members also have a membership type. Money is
+stored in fils (thousandths of a dinar) as integers.
+
+```mermaid
+erDiagram
+    member_types ||--o{ users : "membership of"
+    titles ||--o{ copies : "has"
+    titles ||--o{ author_title : ""
+    authors ||--o{ author_title : ""
+    titles ||--o{ subject_title : ""
+    subjects ||--o{ subject_title : ""
+    copies ||--o{ loans : "lent as"
+    users ||--o{ loans : "borrows"
+    titles ||--o{ holds : "queued for"
+    users ||--o{ holds : "places"
+    copies |o--o{ holds : "set aside for"
+    loans |o--o| holds : "fulfils"
+    loans ||--o| fines : "late return"
+    users ||--o{ fines : "owes"
+    fines ||--o{ fine_settlements : "payments and waivers"
+    users ||--o{ notices : "receives"
+    users |o--o{ audit_events : "acts in"
+
+    loans {
+        bigint copy_id
+        bigint member_id
+        date due_on
+        smallint renewals
+        int fine_per_day_minor "copied from the rules at checkout"
+        int fine_cap_minor "copied from the rules at checkout"
+        timestamptz returned_at
+    }
+    holds {
+        bigint title_id
+        bigint member_id
+        varchar status "waiting, ready, fulfilled, cancelled, expired"
+        timestamptz placed_at "queue order"
+        timestamptz expires_at
+    }
+    fine_settlements {
+        bigint fine_id
+        varchar kind "payment or waiver"
+        int amount_minor
+        varchar note "required for a waiver"
+        bigint recorded_by
+    }
+```
+
+`library_closures`, `maintenance_runs`, and Laravel's `sessions`, `cache` and
+`jobs` tables stand apart. Fines, settlements and audit events are append-only.
+
 ## Time
 
 Timestamps are stored in UTC. Business dates (due dates, closures, days late,
@@ -79,8 +141,11 @@ pickup deadlines) are worked out in the library's zone, `LIBRARY_TIMEZONE`
 ## Hosting shape
 
 The container (`Dockerfile`) runs FrankenPHP in classic mode with OPcache. On
-start it caches configuration, applies migrations and listens on `$PORT`.
+start it validates the environment (`app:preflight`), applies migrations as the
+schema owner, prepares the demo when `DEMO_MODE` is on, caches configuration
+and listens on `$PORT`.
 Sessions, cache and the job table live in PostgreSQL, so the container holds
 no state and can sleep. The intended free hosting is one Render web service and
 a Neon PostgreSQL project; see [ADR 0004](adr/0004-maintenance-that-survives-sleep.md)
-for how scheduled work copes with a sleeping host.
+for how scheduled work copes with a sleeping host, and
+[deployment.md](deployment.md) for the hosting set-up.

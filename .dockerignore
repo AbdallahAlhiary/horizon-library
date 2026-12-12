@@ -16,3 +16,6 @@ bootstrap/cache/*.php
 docs
 *.md
 !README.md
+!THIRD_PARTY_NOTICES.md
+test-results
+playwright-report
