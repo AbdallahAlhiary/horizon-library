@@ -2,31 +2,30 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
  * @property int $copy_id
  * @property int $member_id
  * @property int $issued_by
- * @property Carbon $loaned_at
- * @property Carbon $due_on
+ * @property CarbonImmutable $loaned_at
+ * @property CarbonImmutable $due_on
  * @property int $renewals
  * @property int $fine_per_day_minor
  * @property int $fine_cap_minor
- * @property Carbon|null $returned_at
+ * @property CarbonImmutable|null $returned_at
  * @property int|null $returned_by
  * @property string|null $override_reason
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 class Loan extends Model
 {
-    use HasFactory;
-
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -41,26 +40,34 @@ class Loan extends Model
         ];
     }
 
+    /** @return BelongsTo<Copy, $this> */
     public function copy(): BelongsTo
     {
         return $this->belongsTo(Copy::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function member(): BelongsTo
     {
         return $this->belongsTo(User::class, 'member_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function issuer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'issued_by');
     }
 
+    /** @return HasOne<Fine, $this> */
     public function fine(): HasOne
     {
         return $this->hasOne(Fine::class);
     }
 
+    /**
+     * @param  Builder<Loan>  $query
+     * @return Builder<Loan>
+     */
     public function scopeOpen(Builder $query): Builder
     {
         return $query->whereNull('returned_at');

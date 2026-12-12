@@ -2,20 +2,18 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Carbon;
 
 /**
- * An overdue charge, assessed once when a late item is returned. Append-only.
- *
  * @property int $id
  * @property int $loan_id
  * @property int $member_id
  * @property int $amount_minor
  * @property int $days_overdue
- * @property Carbon $assessed_at
+ * @property CarbonImmutable $assessed_at
  */
 class Fine extends Model
 {
@@ -32,16 +30,19 @@ class Fine extends Model
         ];
     }
 
+    /** @return BelongsTo<Loan, $this> */
     public function loan(): BelongsTo
     {
         return $this->belongsTo(Loan::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function member(): BelongsTo
     {
         return $this->belongsTo(User::class, 'member_id');
     }
 
+    /** @return HasMany<FineSettlement, $this> */
     public function settlements(): HasMany
     {
         return $this->hasMany(FineSettlement::class);

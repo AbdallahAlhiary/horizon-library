@@ -3,30 +3,27 @@
 namespace App\Models;
 
 use App\Enums\HoldStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
- * A member's place in the queue for a title.
- *
  * @property int $id
  * @property int $title_id
  * @property int $member_id
  * @property HoldStatus $status
- * @property Carbon $placed_at
+ * @property CarbonImmutable $placed_at
  * @property int|null $copy_id
- * @property Carbon|null $ready_at
- * @property Carbon|null $expires_at
+ * @property CarbonImmutable|null $ready_at
+ * @property CarbonImmutable|null $expires_at
  * @property int|null $loan_id
- * @property Carbon|null $closed_at
+ * @property CarbonImmutable|null $closed_at
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 class Hold extends Model
 {
-    use HasFactory;
-
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -40,21 +37,28 @@ class Hold extends Model
         ];
     }
 
+    /** @return BelongsTo<Title, $this> */
     public function title(): BelongsTo
     {
         return $this->belongsTo(Title::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function member(): BelongsTo
     {
         return $this->belongsTo(User::class, 'member_id');
     }
 
+    /** @return BelongsTo<Copy, $this> */
     public function copy(): BelongsTo
     {
         return $this->belongsTo(Copy::class);
     }
 
+    /**
+     * @param  Builder<Hold>  $query
+     * @return Builder<Hold>
+     */
     public function scopeOpen(Builder $query): Builder
     {
         return $query->whereIn('status', [HoldStatus::Waiting, HoldStatus::Ready]);

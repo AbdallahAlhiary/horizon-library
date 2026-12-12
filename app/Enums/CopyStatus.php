@@ -11,7 +11,11 @@ enum CopyStatus: string
     case Lost = 'lost';
     case Withdrawn = 'withdrawn';
 
-    /** Statuses a librarian may set by hand. The others follow from loans and holds. */
+    /**
+     * Statuses a librarian may set by hand. The others follow from loans and holds.
+     *
+     * @return list<self>
+     */
     public static function manual(): array
     {
         return [self::Available, self::InRepair, self::Lost, self::Withdrawn];

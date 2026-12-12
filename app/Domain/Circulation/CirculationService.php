@@ -239,7 +239,6 @@ final class CirculationService
 
             case CopyStatus::OnLoan:
                 throw new RuleViolation('already_on_loan', 'This copy is already on loan.');
-
             default:
                 throw new RuleViolation('not_loanable', "This copy is marked {$copy->status->label()} and cannot be lent.");
         }

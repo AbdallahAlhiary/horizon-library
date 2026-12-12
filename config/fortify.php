@@ -144,7 +144,7 @@ return [
     */
 
     'features' => [
-        Features::resetPasswords(),
+        // Password reset by email is off: the demo sends no mail. Staff reset passwords at the desk.
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,

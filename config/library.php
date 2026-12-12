@@ -16,4 +16,7 @@ return [
 
     // Scheduled maintenance runs at most this often, and on wake-up when stale.
     'maintenance_interval_minutes' => (int) env('LIBRARY_MAINTENANCE_INTERVAL', 60),
+
+    // Password for every demo account. Required when seeding in production.
+    'demo_password' => env('DEMO_PASSWORD'),
 ];

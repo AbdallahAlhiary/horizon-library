@@ -1,8 +1,12 @@
 <?php
 
+use App\Domain\RuleViolation;
 use App\Http\Middleware\CatchUpMaintenance;
+use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RequireRole;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,7 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        $middleware->alias(['role' => RequireRole::class]);
+
         $middleware->web(append: [
+            SecurityHeaders::class,
+            EnsureAccountIsActive::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
@@ -29,4 +37,21 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // A refused library rule is an expected outcome, not an error: show it on the form.
+        $exceptions->dontReport(RuleViolation::class);
+        $exceptions->render(function (RuleViolation $e, Request $request) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $e->getMessage(),
+                    'reason' => $e->reason,
+                    'overridable' => $e->overridable,
+                ], 422);
+            }
+
+            return back()
+                ->withInput($request->except(['password', 'password_confirmation']))
+                ->withErrors(['rule' => $e->getMessage()])
+                ->with('rule', ['reason' => $e->reason, 'overridable' => $e->overridable]);
+        });
     })->create();

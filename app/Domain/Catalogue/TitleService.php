@@ -32,10 +32,14 @@ final class TitleService
             $this->audit->record($staff, 'title.created', $title, ['isbn13' => $title->isbn13]);
 
             return $title;
-        }), $attributes);
+        }));
     }
 
-    /** @param  array<string, mixed>  $attributes */
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @param  list<string>  $authors
+     * @param  list<string>  $subjects
+     */
     public function update(User $staff, Title $title, array $attributes, array $authors, array $subjects = []): Title
     {
         Guard::staff($staff);
@@ -49,7 +53,7 @@ final class TitleService
             $this->audit->record($staff, 'title.updated', $title, ['fields' => $changed]);
 
             return $title;
-        }), $attributes);
+        }));
     }
 
     /** "Ursula K. Le Guin" sorts as "le guin, ursula k."; a name with a comma is taken as already inverted. */
@@ -72,7 +76,10 @@ final class TitleService
         return mb_strtolower($last.', '.implode(' ', $parts));
     }
 
-    /** @param  array<string, mixed>  $attributes */
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return array<string, mixed>
+     */
     private function clean(array $attributes): array
     {
         $allowed = ['isbn13', 'title', 'subtitle', 'edition', 'publisher', 'published_year', 'call_number', 'language', 'summary'];
@@ -100,7 +107,10 @@ final class TitleService
         return (10 - $sum % 10) % 10 === (int) $isbn[12];
     }
 
-    /** @param  list<string>  $authors @param  list<string>  $subjects */
+    /**
+     * @param  list<string>  $authors
+     * @param  list<string>  $subjects
+     */
     private function syncPeople(Title $title, array $authors, array $subjects): void
     {
         $authors = array_values(array_unique(array_filter(array_map('trim', $authors))));
@@ -116,12 +126,13 @@ final class TitleService
         $title->authors()->detach();
         $title->authors()->attach($sync);
 
-        $subjectIds = collect($subjects)->map('trim')->filter()->unique()
+        $subjectIds = collect($subjects)->map(fn (string $s) => trim($s))->filter()->unique()
             ->map(fn (string $s) => Subject::query()->firstOrCreate(['name' => $s])->id);
         $title->subjects()->sync($subjectIds->all());
     }
 
-    private function guardIsbn(\Closure $work, array $attributes): Title
+    /** @param  \Closure(): Title  $work */
+    private function guardIsbn(\Closure $work): Title
     {
         try {
             return $work();

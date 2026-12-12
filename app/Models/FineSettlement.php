@@ -3,18 +3,18 @@
 namespace App\Models;
 
 use App\Enums\SettlementKind;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A payment or waiver against a fine. Append-only.
- *
  * @property int $id
  * @property int $fine_id
  * @property SettlementKind $kind
  * @property int $amount_minor
  * @property int $recorded_by
  * @property string|null $note
+ * @property CarbonImmutable $recorded_at
  */
 class FineSettlement extends Model
 {
@@ -31,6 +31,7 @@ class FineSettlement extends Model
         ];
     }
 
+    /** @return BelongsTo<Fine, $this> */
     public function fine(): BelongsTo
     {
         return $this->belongsTo(Fine::class);

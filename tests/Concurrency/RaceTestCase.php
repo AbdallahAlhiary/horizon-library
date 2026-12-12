@@ -2,7 +2,9 @@
 
 namespace Tests\Concurrency;
 
+use App\Domain\RuleViolation;
 use Closure;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\BuildsLibrary;
@@ -54,9 +56,9 @@ abstract class RaceTestCase extends TestCase
                 }
                 try {
                     $outcome = (string) $work();
-                } catch (\App\Domain\RuleViolation $e) {
+                } catch (RuleViolation $e) {
                     $outcome = 'refused:'.$e->reason;
-                } catch (\Illuminate\Auth\Access\AuthorizationException) {
+                } catch (AuthorizationException) {
                     $outcome = 'denied';
                 } catch (Throwable $e) {
                     $outcome = 'error:'.get_class($e).':'.$e->getMessage();

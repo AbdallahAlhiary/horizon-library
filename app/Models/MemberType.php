@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
+use Database\Factories\MemberTypeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Loan rules for a group of members (for example undergraduates or staff).
- *
  * @property int $id
  * @property string $code
  * @property string $name
@@ -20,9 +20,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $fine_per_day_minor
  * @property int $fine_cap_minor
  * @property int $block_threshold_minor
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  */
 class MemberType extends Model
 {
+    /** @use HasFactory<MemberTypeFactory> */
     use HasFactory;
 
     protected $guarded = ['id'];
@@ -41,6 +44,7 @@ class MemberType extends Model
         ];
     }
 
+    /** @return HasMany<User, $this> */
     public function members(): HasMany
     {
         return $this->hasMany(User::class);

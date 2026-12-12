@@ -31,6 +31,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property AccountStatus $status
  * @property string|null $card_number
  * @property int|null $member_type_id
+ * @property-read MemberType|null $memberType
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
@@ -55,26 +56,31 @@ class User extends Authenticatable
         ];
     }
 
+    /** @return BelongsTo<MemberType, $this> */
     public function memberType(): BelongsTo
     {
         return $this->belongsTo(MemberType::class);
     }
 
+    /** @return HasMany<Loan, $this> */
     public function loans(): HasMany
     {
         return $this->hasMany(Loan::class, 'member_id');
     }
 
+    /** @return HasMany<Hold, $this> */
     public function holds(): HasMany
     {
         return $this->hasMany(Hold::class, 'member_id');
     }
 
+    /** @return HasMany<Fine, $this> */
     public function fines(): HasMany
     {
         return $this->hasMany(Fine::class, 'member_id');
     }
 
+    /** @return HasMany<Notice, $this> */
     public function notices(): HasMany
     {
         return $this->hasMany(Notice::class);

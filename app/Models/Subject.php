@@ -15,6 +15,7 @@ class Subject extends Model
 
     protected $guarded = ['id'];
 
+    /** @return BelongsToMany<Title, $this> */
     public function titles(): BelongsToMany
     {
         return $this->belongsToMany(Title::class);

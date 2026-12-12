@@ -120,14 +120,15 @@ final class HoldService
     public function expireOverdueHolds(?CarbonImmutable $now = null): int
     {
         $now ??= CarbonImmutable::now();
-        $ids = Hold::query()
+        $due = Hold::query()
             ->where('status', HoldStatus::Ready)
             ->where('expires_at', '<', $now)
             ->orderBy('expires_at')
-            ->pluck('id');
+            ->get(['id']);
 
         $expired = 0;
-        foreach ($ids as $id) {
+        foreach ($due as $candidate) {
+            $id = $candidate->id;
             $expired += Transactions::run(function () use ($id, $now) {
                 $hold = Hold::query()->findOrFail($id);
                 Title::query()->lockForUpdate()->findOrFail($hold->title_id);

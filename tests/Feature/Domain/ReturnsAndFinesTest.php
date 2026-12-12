@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Domain;
 
+use App\Domain\Circulation\CirculationService;
 use App\Enums\CopyStatus;
 use App\Models\Fine;
 use App\Models\Notice;
@@ -64,7 +65,7 @@ class ReturnsAndFinesTest extends TestCase
     public function test_d3_the_return_time_is_always_the_server_clock(): void
     {
         // The service has no way to pass a return date: the signature only takes a barcode.
-        $method = new \ReflectionMethod(\App\Domain\Circulation\CirculationService::class, 'checkin');
+        $method = new \ReflectionMethod(CirculationService::class, 'checkin');
         $this->assertSame(['staff', 'barcode'], array_map(fn ($p) => $p->getName(), $method->getParameters()));
     }
 

@@ -6,6 +6,7 @@ use App\Domain\Catalogue\CopyService;
 use App\Domain\Circulation\CirculationService;
 use App\Domain\Circulation\HoldService;
 use App\Domain\Fines\FineService;
+use App\Domain\RuleViolation;
 use App\Enums\CopyStatus;
 use App\Models\Copy;
 use App\Models\Loan;
@@ -99,7 +100,7 @@ trait BuildsLibrary
     {
         try {
             $action();
-        } catch (\App\Domain\RuleViolation $e) {
+        } catch (RuleViolation $e) {
             $this->assertSame($reason, $e->reason, "Expected rule {$reason}, got {$e->reason}: {$e->getMessage()}");
 
             return;

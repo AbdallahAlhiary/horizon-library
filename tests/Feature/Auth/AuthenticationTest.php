@@ -4,7 +4,6 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
 
@@ -76,17 +75,36 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_users_are_rate_limited()
+    public function test_five_wrong_passwords_lock_the_form_for_a_minute()
     {
         $user = User::factory()->create();
 
-        RateLimiter::increment(md5('login'.implode('|', [$user->email, '127.0.0.1'])), amount: 5);
+        foreach (range(1, 5) as $attempt) {
+            $this->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password'])
+                ->assertSessionHasErrors('email');
+        }
 
-        $response = $this->post(route('login.store'), [
-            'email' => $user->email,
-            'password' => 'wrong-password',
-        ]);
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+            ->assertTooManyRequests();
+        $this->assertGuest();
 
-        $response->assertTooManyRequests();
+        $this->travel(61)->seconds();
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password']);
+        $this->assertAuthenticated();
+    }
+
+    public function test_guessing_from_many_addresses_is_limited_per_account()
+    {
+        $user = User::factory()->create();
+
+        foreach (range(1, 20) as $attempt) {
+            $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$attempt}"])
+                ->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password'])
+                ->assertSessionHasErrors('email');
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.1.1'])
+            ->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+            ->assertTooManyRequests();
     }
 }
