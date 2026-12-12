@@ -441,8 +441,10 @@ export default function TitleShow({
                                             <Td className="code-id">
                                                 {copy.barcode}
                                             </Td>
-                                            <Td>{copy.location}</Td>
-                                            <Td>
+                                            <Td label="Shelf">
+                                                {copy.location}
+                                            </Td>
+                                            <Td phone="end">
                                                 <StateText
                                                     tone={copyTone[copy.status]}
                                                 >
@@ -477,7 +479,10 @@ export default function TitleShow({
                                                 )}
                                             </Td>
                                             {staff && (
-                                                <Td className="text-right">
+                                                <Td
+                                                    phone="end"
+                                                    className="text-right max-sm:col-start-2"
+                                                >
                                                     {copy.status !==
                                                         'on_loan' &&
                                                     copy.status !==

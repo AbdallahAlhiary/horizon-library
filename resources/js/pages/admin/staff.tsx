@@ -133,7 +133,10 @@ export default function StaffAccounts({ staff }: { staff: StaffRow[] }) {
                                             </p>
                                         </Td>
                                         <Td>{person.role_label}</Td>
-                                        <Td>
+                                        <Td
+                                            phone="end"
+                                            label="Two-step sign-in"
+                                        >
                                             {person.two_factor ? (
                                                 <StateText tone="ready">
                                                     On

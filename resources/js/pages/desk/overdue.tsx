@@ -97,7 +97,10 @@ export default function Overdue({ loans }: { loans: OverdueLoan[] }) {
                                                 overdue
                                             </p>
                                         </Td>
-                                        <Td className="text-right font-medium figures">
+                                        <Td
+                                            label="Fine so far"
+                                            className="text-right font-medium figures max-sm:col-start-2"
+                                        >
                                             {money(loan.accruing_minor ?? 0)}
                                         </Td>
                                     </tr>

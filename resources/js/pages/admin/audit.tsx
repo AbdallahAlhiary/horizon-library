@@ -117,7 +117,7 @@ export default function AuditLog({
                             <tbody>
                                 {events.data.map((e) => (
                                     <tr key={e.id}>
-                                        <Td className="whitespace-nowrap text-muted-foreground figures">
+                                        <Td className="whitespace-nowrap text-muted-foreground figures max-sm:text-xs">
                                             {formatMoment(e.occurred_at)}
                                         </Td>
                                         <Td>
@@ -129,14 +129,17 @@ export default function AuditLog({
                                                     `${subjectNoun(e.subject_type)}${e.subject_id !== null ? ` ${e.subject_id}` : ''}`}
                                             </p>
                                         </Td>
-                                        <Td>
+                                        <Td phone="end">
                                             {e.actor ?? (
                                                 <span className="text-muted-foreground">
                                                     System
                                                 </span>
                                             )}
                                         </Td>
-                                        <Td className="max-w-[38ch] text-xs break-words text-muted-foreground">
+                                        <Td
+                                            phone="full"
+                                            className="max-w-[38ch] text-xs break-words text-muted-foreground"
+                                        >
                                             {describe(e.details)}
                                         </Td>
                                     </tr>

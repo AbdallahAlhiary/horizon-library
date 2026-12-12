@@ -123,14 +123,14 @@ export default function MembersIndex({
                                                 {m.email}
                                             </p>
                                         </Td>
-                                        <Td className="code-id">
+                                        <Td className="code-id" label="Card">
                                             {m.card_number}
                                         </Td>
-                                        <Td>{m.member_type}</Td>
-                                        <Td className="figures">
+                                        <Td phone="end">{m.member_type}</Td>
+                                        <Td className="figures" label="On loan">
                                             {m.open_loans}
                                         </Td>
-                                        <Td>
+                                        <Td phone="end">
                                             {m.status === 'active' ? (
                                                 <StateText tone="ready">
                                                     Active
@@ -141,7 +141,7 @@ export default function MembersIndex({
                                                 </StateText>
                                             )}
                                         </Td>
-                                        <Td className="text-right">
+                                        <Td className="text-right" phone="hide">
                                             <Button
                                                 asChild
                                                 size="sm"

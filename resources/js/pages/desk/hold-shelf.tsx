@@ -108,7 +108,11 @@ export default function HoldShelf({
                                                     </p>
                                                 )}
                                             </Td>
-                                            <Td className="text-right code-id">
+                                            <Td
+                                                phone="full"
+                                                label="Copy"
+                                                className="text-right code-id"
+                                            >
                                                 {hold.barcode}
                                             </Td>
                                         </tr>

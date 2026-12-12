@@ -20,6 +20,7 @@ import {
     todayInLibrary,
     ruleError,
 } from '@/lib/format';
+import { useDeskFocus } from '@/hooks/use-desk-focus';
 import { cn } from '@/lib/utils';
 import { desk as deskRoute, holdShelf, overdue } from '@/routes';
 import desk from '@/routes/desk';
@@ -61,6 +62,8 @@ function ScanField({
     error?: string;
     autoFocus?: boolean;
 }) {
+    useDeskFocus(inputRef, autoFocus);
+
     return (
         <div className="grid gap-1.5">
             <label htmlFor={id} className="text-sm font-medium">
@@ -72,7 +75,6 @@ function ScanField({
                     id={id}
                     value={value}
                     onChange={(e) => onChange(e.target.value.toUpperCase())}
-                    autoFocus={autoFocus}
                     autoComplete="off"
                     autoCapitalize="characters"
                     spellCheck={false}
@@ -429,6 +431,8 @@ function FindMember({
     matches: MemberSummary[];
 }) {
     const [value, setValue] = useState(find);
+    const findInput = useRef<HTMLInputElement>(null);
+    useDeskFocus(findInput);
 
     return (
         <div className="space-y-4">
@@ -450,8 +454,8 @@ function FindMember({
                     <input
                         id="desk-find"
                         value={value}
+                        ref={findInput}
                         onChange={(e) => setValue(e.target.value)}
-                        autoFocus
                         autoComplete="off"
                         className="h-12 w-full rounded-md border border-input bg-card px-4 text-lg code-id shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />

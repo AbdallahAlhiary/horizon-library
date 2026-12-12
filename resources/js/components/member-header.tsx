@@ -31,7 +31,7 @@ export function MemberHeader() {
                     className="flex items-center gap-1 rounded-md"
                     aria-label="Horizon Library, go to my library"
                 >
-                    <AppLogo />
+                    <AppLogo compact />
                 </Link>
                 <nav
                     aria-label="Main"
@@ -47,9 +47,9 @@ export function MemberHeader() {
                                 prefetch
                                 aria-current={active ? 'page' : undefined}
                                 className={cn(
-                                    'relative rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground pointer-coarse:py-3',
+                                    'relative rounded-md px-2.5 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground sm:px-3 pointer-coarse:py-3',
                                     active &&
-                                        'text-foreground after:absolute after:inset-x-3 after:-bottom-[9px] after:h-[3px] after:rounded-full after:bg-sun',
+                                        'text-foreground after:absolute after:inset-x-2.5 after:-bottom-[9px] after:h-[3px] after:rounded-full after:bg-sun sm:after:inset-x-3',
                                 )}
                             >
                                 {link.title}

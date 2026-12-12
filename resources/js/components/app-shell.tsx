@@ -9,7 +9,10 @@ type Props = {
 };
 
 export function AppShell({ children, variant = 'sidebar' }: Props) {
-    const isOpen = usePage().props.sidebarOpen;
+    // On a tablet the full sidebar squeezes the desk, so it starts as a rail
+    // of icons there. The toggle still opens it.
+    const roomy = typeof window === 'undefined' || window.innerWidth >= 1100;
+    const isOpen = usePage().props.sidebarOpen && roomy;
 
     if (variant === 'header') {
         return (
