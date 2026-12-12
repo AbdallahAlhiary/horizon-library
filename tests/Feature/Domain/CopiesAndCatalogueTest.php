@@ -5,8 +5,8 @@ namespace Tests\Feature\Domain;
 use App\Domain\Catalogue\TitleService;
 use App\Enums\CopyStatus;
 use App\Models\Title;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 class CopiesAndCatalogueTest extends TestCase

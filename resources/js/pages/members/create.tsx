@@ -1,5 +1,6 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { Field, NativeSelect } from '@/components/library/field';
+import { DemoNotice } from '@/components/library/demo-notice';
 import { Page, PageHeader } from '@/components/library/page';
 import { RuleNotice } from '@/components/library/rule-notice';
 import PasswordInput from '@/components/password-input';
@@ -44,6 +45,7 @@ export default function RegisterMember({
                     title="Register a member"
                     description="The new member can sign in straight away with the email and password set here. Give them the password in person."
                 />
+                <DemoNotice />
                 <form
                     className="mt-8 grid gap-6"
                     onSubmit={(e) => {

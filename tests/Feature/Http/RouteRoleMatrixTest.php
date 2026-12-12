@@ -6,10 +6,10 @@ use App\Models\Fine;
 use App\Models\Hold;
 use App\Models\Loan;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route as LaravelRoute;
 use Illuminate\Support\Facades\Route;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 /**

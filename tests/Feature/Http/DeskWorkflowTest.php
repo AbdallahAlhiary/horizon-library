@@ -5,9 +5,9 @@ namespace Tests\Feature\Http;
 use App\Enums\CopyStatus;
 use App\Models\AuditEvent;
 use App\Models\Loan;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 /** The desk through HTTP: what a librarian sees and what each form does. */

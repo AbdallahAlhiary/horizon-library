@@ -6,9 +6,9 @@ use App\Domain\Maintenance\MaintenanceRunner;
 use App\Enums\HoldStatus;
 use App\Models\Hold;
 use App\Models\Notice;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 class MaintenanceTest extends TestCase

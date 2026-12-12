@@ -3,9 +3,9 @@
 namespace Tests\Feature\Http;
 
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 /** Things that must stay true as the interface grows. */

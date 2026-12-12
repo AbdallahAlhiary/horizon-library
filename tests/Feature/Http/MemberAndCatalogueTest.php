@@ -5,9 +5,9 @@ namespace Tests\Feature\Http;
 use App\Enums\CopyStatus;
 use App\Models\Notice;
 use App\Models\Title;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 class MemberAndCatalogueTest extends TestCase

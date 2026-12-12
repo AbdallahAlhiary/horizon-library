@@ -8,8 +8,8 @@ use App\Models\AuditEvent;
 use App\Models\Fine;
 use App\Models\Notice;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 class ReturnsAndFinesTest extends TestCase

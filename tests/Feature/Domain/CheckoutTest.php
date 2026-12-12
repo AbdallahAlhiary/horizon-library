@@ -8,8 +8,8 @@ use App\Models\Fine;
 use App\Models\LibraryClosure;
 use App\Models\Loan;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 class CheckoutTest extends TestCase

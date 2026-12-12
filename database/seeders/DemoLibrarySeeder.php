@@ -18,6 +18,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
@@ -29,6 +30,9 @@ use RuntimeException;
  */
 class DemoLibrarySeeder extends Seeder
 {
+    /** Row in maintenance_runs that marks a database built by this seeder (see demo:prepare). */
+    public const MARKER = 'demo.seeded';
+
     private User $admin;
 
     private User $desk;
@@ -62,6 +66,12 @@ class DemoLibrarySeeder extends Seeder
         }
 
         app(MaintenanceRunner::class)->run();
+
+        DB::table('maintenance_runs')->upsert(
+            ['task' => self::MARKER, 'last_run_at' => now()],
+            ['task'],
+            ['last_run_at'],
+        );
     }
 
     private function accountsAndCatalogue(string $password): void

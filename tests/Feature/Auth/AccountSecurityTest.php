@@ -4,8 +4,8 @@ namespace Tests\Feature\Auth;
 
 use App\Models\AuditEvent;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 class AccountSecurityTest extends TestCase

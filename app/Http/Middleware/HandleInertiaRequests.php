@@ -59,6 +59,7 @@ class HandleInertiaRequests extends Middleware
                 'timezone' => config('library.timezone'),
                 'currency' => config('library.currency'),
                 'minor_units' => (int) config('library.currency_minor_units'),
+                'demo' => (bool) config('library.demo_mode'),
                 // Matches Password::defaults() in AppServiceProvider.
                 'password_hint' => app()->isProduction()
                     ? 'At least 12 characters, with upper and lower case letters, a number and a symbol. Passwords found in public breaches are refused.'

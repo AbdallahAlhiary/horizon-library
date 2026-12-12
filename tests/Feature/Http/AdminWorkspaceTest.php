@@ -7,9 +7,9 @@ use App\Enums\Role;
 use App\Models\AuditEvent;
 use App\Models\LibraryClosure;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 class AdminWorkspaceTest extends TestCase

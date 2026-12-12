@@ -25,6 +25,14 @@ return [
     // Password for every demo account. Required when seeding in production.
     'demo_password' => env('DEMO_PASSWORD'),
 
+    // A public demonstration: the shared demo accounts are protected from
+    // changes, and `demo:prepare` may seed an empty database or reset a stale
+    // demo one (never any other database). Never enable this for a real library.
+    'demo_mode' => (bool) env('DEMO_MODE', false),
+
+    // In demo mode, the demo data is rebuilt at start-up once it is this old.
+    'demo_reset_hours' => (int) env('DEMO_RESET_HOURS', 24),
+
     // On a public demonstration, list the demo accounts on the sign-in page so
     // visitors can try each role. Never enable this for a real library.
     'show_demo_accounts' => (bool) env('DEMO_SHOW_ACCOUNTS', false),

@@ -3,6 +3,7 @@
 namespace App\Domain\Accounts;
 
 use App\Domain\AuditLog;
+use App\Domain\Demo\DemoAccounts;
 use App\Domain\Guard;
 use App\Domain\RuleViolation;
 use App\Domain\Transactions;
@@ -71,6 +72,7 @@ final class AccountService
     public function changeStaffRole(User $admin, User $user, Role $role): User
     {
         Guard::admin($admin);
+        DemoAccounts::assertChangeable($user);
         if (! $role->isStaff() || ! $user->isStaff()) {
             throw new RuleViolation('role', 'Only staff accounts change between librarian and administrator.');
         }
@@ -98,6 +100,7 @@ final class AccountService
     public function setStatus(User $actor, User $user, AccountStatus $status, ?string $reason = null): User
     {
         Guard::staff($actor);
+        DemoAccounts::assertChangeable($user);
         if ($user->isStaff() && ! $actor->isAdmin()) {
             throw new AuthorizationException('Only an administrator can change a staff account.');
         }
@@ -134,6 +137,7 @@ final class AccountService
     public function resetPassword(User $actor, User $user, string $password): User
     {
         Guard::staff($actor);
+        DemoAccounts::assertChangeable($user);
         if ($user->isStaff() && ! $actor->isAdmin()) {
             throw new AuthorizationException('Only an administrator can reset a staff password.');
         }

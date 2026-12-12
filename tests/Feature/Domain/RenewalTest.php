@@ -4,8 +4,8 @@ namespace Tests\Feature\Domain;
 
 use App\Models\Loan;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 class RenewalTest extends TestCase

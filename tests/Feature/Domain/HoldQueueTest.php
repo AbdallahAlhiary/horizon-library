@@ -8,8 +8,8 @@ use App\Enums\NoticeKind;
 use App\Models\Hold;
 use App\Models\Notice;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 class HoldQueueTest extends TestCase

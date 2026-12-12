@@ -18,6 +18,7 @@ declare module '@inertiajs/core' {
                 timezone: string;
                 currency: string;
                 minor_units: number;
+                demo: boolean;
                 password_hint: string;
             };
             rule: RuleFlash;

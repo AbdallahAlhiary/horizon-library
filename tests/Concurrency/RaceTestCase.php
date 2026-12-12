@@ -5,9 +5,9 @@ namespace Tests\Concurrency;
 use App\Domain\RuleViolation;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\DatabaseMigrations;
 use Tests\TestCase;
 use Throwable;
 

@@ -4,9 +4,9 @@ namespace Tests\Feature\Domain;
 
 use App\Models\Fine;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\BuildsLibrary;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -68,8 +68,16 @@ class DatabaseConstraintsTest extends TestCase
         $this->travel(30)->days();
         $fine = $this->giveBack($title)->fine;
 
+        // The app role may update rows in general, so the trigger is what stops this.
+        try {
+            DB::transaction(fn () => DB::table('fines')->where('id', $fine->id)->update(['amount_minor' => 1]));
+            $this->fail('History change was accepted.');
+        } catch (QueryException $e) {
+            $this->assertStringContainsString('append-only', $e->getMessage());
+        }
+
+        // Deleting history is not even granted to the app role.
         foreach ([
-            fn () => DB::table('fines')->where('id', $fine->id)->update(['amount_minor' => 1]),
             fn () => DB::table('fines')->where('id', $fine->id)->delete(),
             fn () => DB::table('audit_events')->delete(),
         ] as $attempt) {
@@ -77,10 +85,50 @@ class DatabaseConstraintsTest extends TestCase
                 DB::transaction($attempt);
                 $this->fail('History change was accepted.');
             } catch (QueryException $e) {
-                $this->assertStringContainsString('append-only', $e->getMessage());
+                $this->assertSame('42501', $e->getCode(), $e->getMessage());
             }
         }
         $this->assertSame(2250, Fine::query()->find($fine->id)->amount_minor);
+    }
+
+    public function test_even_the_schema_owner_cannot_delete_history(): void
+    {
+        $owner = DB::connection('pgsql_migrations');
+        $owner->beginTransaction();
+        try {
+            $owner->table('audit_events')->insert(['action' => 'test', 'subject_type' => 'test']);
+            $owner->table('audit_events')->where('action', 'test')->delete();
+            $this->fail('The owner deleted an audit event.');
+        } catch (QueryException $e) {
+            $this->assertStringContainsString('append-only', $e->getMessage());
+        } finally {
+            $owner->rollBack();
+            $owner->disconnect();
+        }
+    }
+
+    public function test_the_app_role_cannot_change_the_schema_or_bypass_triggers(): void
+    {
+        $this->assertNotSame(
+            config('database.connections.pgsql.username'),
+            config('database.connections.pgsql_migrations.username'),
+            'Tests must run with a separate app role.',
+        );
+
+        foreach ([
+            'TRUNCATE audit_events',
+            'ALTER TABLE fines DISABLE TRIGGER fines_append_only',
+            'DROP TABLE loans',
+            'CREATE TABLE intruder (id int)',
+            'DELETE FROM migrations',
+        ] as $sql) {
+            try {
+                DB::transaction(fn () => DB::statement($sql));
+                $this->fail("The app role was allowed: {$sql}");
+            } catch (QueryException $e) {
+                $this->assertSame('42501', $e->getCode(), $sql.': '.$e->getMessage());
+            }
+        }
     }
 
     public function test_settlements_cannot_exceed_the_fine_even_directly(): void

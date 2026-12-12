@@ -9,9 +9,9 @@ use App\Models\Hold;
 use App\Models\Loan;
 use App\Models\User;
 use Database\Seeders\DemoLibrarySeeder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
+use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
 
 class DemoSeedTest extends TestCase

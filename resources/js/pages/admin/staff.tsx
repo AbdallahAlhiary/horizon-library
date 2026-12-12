@@ -2,6 +2,7 @@ import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { AccountActions } from '@/components/library/account-actions';
 import { ActionDialog } from '@/components/library/action-dialog';
+import { DemoNotice } from '@/components/library/demo-notice';
 import { Field, NativeSelect } from '@/components/library/field';
 import { Page, PageHeader, Section } from '@/components/library/page';
 import { RuleNotice } from '@/components/library/rule-notice';
@@ -186,6 +187,7 @@ export default function StaffAccounts({ staff }: { staff: StaffRow[] }) {
                     </Section>
 
                     <Section title="Add a staff member" id="add-staff">
+                        <DemoNotice />
                         <form
                             className="grid gap-4"
                             onSubmit={(e) => {
