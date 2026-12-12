@@ -10,6 +10,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Tests\Concerns\BuildsLibrary;
 use Tests\TestCase;
 
@@ -86,5 +87,18 @@ class AccountsTest extends TestCase
         $member = $this->accounts->registerMember($this->librarian, 'A', 'a@example.test', 'a-long-password', '20260001', $this->adult);
 
         $this->assertNotSame('a-long-password', User::query()->find($member->id)->getAuthPassword());
+    }
+
+    public function test_desk_password_reset(): void
+    {
+        $member = $this->member();
+        DB::table('sessions')->insert(['id' => 'abc', 'user_id' => $member->id, 'payload' => '', 'last_activity' => time()]);
+
+        $this->accounts->resetPassword($this->librarian, $member, 'a-brand-new-password');
+
+        $this->assertTrue(Hash::check('a-brand-new-password', $member->refresh()->password));
+        $this->assertSame(0, DB::table('sessions')->where('user_id', $member->id)->count());
+        $this->assertThrows(fn () => $this->accounts->resetPassword($this->librarian, $this->admin, 'x-new-password'), AuthorizationException::class);
+        $this->assertThrows(fn () => $this->accounts->resetPassword($member, $member, 'x-new-password'), AuthorizationException::class);
     }
 }

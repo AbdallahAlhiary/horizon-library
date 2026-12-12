@@ -126,6 +126,28 @@ final class AccountService
         });
     }
 
+    /**
+     * Set a new password at the desk (the app sends no email). Librarians may
+     * do this for members; staff passwords need an administrator. The person
+     * is signed out everywhere.
+     */
+    public function resetPassword(User $actor, User $user, string $password): User
+    {
+        Guard::staff($actor);
+        if ($user->isStaff() && ! $actor->isAdmin()) {
+            throw new AuthorizationException('Only an administrator can reset a staff password.');
+        }
+
+        return Transactions::run(function () use ($actor, $user, $password) {
+            $user = User::query()->lockForUpdate()->findOrFail($user->id);
+            $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+            $this->audit->record($actor, 'account.password_reset', $user);
+
+            return $user;
+        });
+    }
+
     /** Lock the target and every active administrator, so two admins can't demote each other at once. */
     private function lockWithAdmins(User $user): User
     {
