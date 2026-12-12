@@ -4,6 +4,7 @@ namespace Tests\Feature\Domain;
 
 use App\Domain\Circulation\CirculationService;
 use App\Enums\CopyStatus;
+use App\Models\AuditEvent;
 use App\Models\Fine;
 use App\Models\Notice;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -124,7 +125,7 @@ class ReturnsAndFinesTest extends TestCase
         $this->assertSame(1000, $fine->refresh()->outstandingMinor());
 
         $this->fines()->waive($this->admin, $fine, 100, 'Returned through the drop box');
-        $audit = \App\Models\AuditEvent::query()->where('action', 'fine.waiver')->firstOrFail();
+        $audit = AuditEvent::query()->where('action', 'fine.waiver')->firstOrFail();
         $this->assertSame($this->admin->id, $audit->actor_id);
         $this->assertSame('Returned through the drop box', $audit->details['note']);
     }

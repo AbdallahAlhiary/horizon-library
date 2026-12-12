@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Enums\AccountStatus;
+use App\Models\Title;
 use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -82,6 +83,18 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
             'status' => $request->session()->get('status'),
+            // Titles and call numbers only: the same facts printed on the spines in the building.
+            'shelf' => Title::query()->whereNotNull('call_number')->orderBy('call_number')->limit(14)
+                ->get(['id', 'title', 'call_number'])
+                ->map(fn (Title $t) => ['id' => $t->id, 'title' => $t->title, 'call_number' => $t->call_number])->all(),
+            'demo' => config('library.show_demo_accounts') && $this->demoPassword() !== null ? [
+                'password' => $this->demoPassword(),
+                'accounts' => [
+                    ['role' => 'Member', 'email' => 'member@horizon.test', 'name' => 'Layla Nasser'],
+                    ['role' => 'Librarian', 'email' => 'librarian@horizon.test', 'name' => 'Omar Khalil'],
+                    ['role' => 'Administrator', 'email' => 'admin@horizon.test', 'name' => 'Rana Haddad'],
+                ],
+            ] : null,
         ]));
 
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
@@ -108,5 +121,13 @@ class FortifyServiceProvider extends ServiceProvider
                 Limit::perHour(20)->by('account:'.$email)->response($this->lockedOut(...)),
             ];
         });
+    }
+
+    /** The seeder's password: DEMO_PASSWORD, or "password" outside production. */
+    private function demoPassword(): ?string
+    {
+        $password = config('library.demo_password');
+
+        return is_string($password) && $password !== '' ? $password : (app()->isProduction() ? null : 'password');
     }
 }

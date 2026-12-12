@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $summary
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
+ * @property-read int|null $waiting_holds_count
  */
 class Title extends Model
 {

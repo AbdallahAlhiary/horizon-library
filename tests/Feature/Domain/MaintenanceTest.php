@@ -62,7 +62,7 @@ class MaintenanceTest extends TestCase
         $this->assertTrue($runner->isStale());
 
         $this->withoutDefer();   // in production this runs after the response is sent
-        $this->get('/')->assertOk();
+        $this->get(route('login'))->assertOk();
 
         $this->assertFalse($runner->isStale());
         $this->assertSame(1, DB::table('maintenance_runs')->count());

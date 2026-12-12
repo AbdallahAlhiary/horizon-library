@@ -36,4 +36,10 @@ class FineSettlement extends Model
     {
         return $this->belongsTo(Fine::class);
     }
+
+    /** @return BelongsTo<User, $this> */
+    public function recorder(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by');
+    }
 }

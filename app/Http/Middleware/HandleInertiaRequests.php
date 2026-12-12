@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Notice;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,12 +36,35 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user ? [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'role' => $user->role->value,
+                    'role_label' => $user->role->label(),
+                    'card_number' => $user->card_number,
+                    'two_factor_enabled' => $user->two_factor_confirmed_at !== null,
+                ] : null,
+                'unread_notices' => $user?->isMember()
+                    ? fn () => Notice::query()->where('user_id', $user->id)->whereNull('read_at')->count()
+                    : 0,
             ],
+            'library' => [
+                'timezone' => config('library.timezone'),
+                'currency' => config('library.currency'),
+                'minor_units' => (int) config('library.currency_minor_units'),
+                // Matches Password::defaults() in AppServiceProvider.
+                'password_hint' => app()->isProduction()
+                    ? 'At least 12 characters, with upper and lower case letters, a number and a symbol. Passwords found in public breaches are refused.'
+                    : 'At least 8 characters.',
+            ],
+            'rule' => fn () => $request->session()->get('rule'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

@@ -117,30 +117,13 @@ final class CirculationService
             $member = User::query()->lockForUpdate()->with('memberType')->findOrFail($loan->member_id);
             $loan = Loan::query()->lockForUpdate()->findOrFail($loan->id);
 
-            if (! $loan->isOpen()) {
-                throw new RuleViolation('loan_closed', 'This item has already been returned.');
-            }
             $this->standing->assertActiveMember($member);
+            $refusal = $this->renewalRefusal($loan, $member, $copy);
+            if ($refusal !== null) {
+                throw $refusal;
+            }
             $type = $member->memberType;
-
-            if ($this->calendar->isOverdue($loan->due_on)) {
-                throw new RuleViolation('overdue', 'Overdue items cannot be renewed. Please return it to the desk.');
-            }
-            if ($loan->renewals >= $type->max_renewals) {
-                throw new RuleViolation('renewal_limit', "This item has been renewed the maximum of {$type->max_renewals} times.");
-            }
-            if ($this->standing->hasWaitingHolds($copy->title_id)) {
-                throw new RuleViolation('holds_waiting', 'Another member is waiting for this title, so it cannot be renewed.');
-            }
-            $blocks = $this->standing->borrowingBlocks($member, countingNewLoan: false);
-            if ($blocks !== []) {
-                throw new RuleViolation($blocks[0]->reason, implode(' ', array_map(fn ($b) => $b->getMessage(), $blocks)));
-            }
-
             $newDue = $this->calendar->dueDate($type->loan_days);
-            if ($newDue->toDateString() <= $loan->due_on->toDateString()) {
-                throw new RuleViolation('renewal_too_early', 'Renewing today would not move the due date later.');
-            }
 
             $previous = $loan->due_on->toDateString();
             $loan->forceFill(['due_on' => $newDue->toDateString(), 'renewals' => $loan->renewals + 1])->save();
@@ -148,6 +131,44 @@ final class CirculationService
 
             return $loan;
         });
+    }
+
+    /**
+     * Why a renewal would be refused right now, or null when it would go
+     * through. Pages use this to explain a missing Renew button; renew()
+     * checks the same rules again under locks.
+     */
+    public function whyNotRenewable(Loan $loan): ?RuleViolation
+    {
+        $loan->loadMissing(['copy', 'member.memberType']);
+
+        return $this->renewalRefusal($loan, $loan->member, $loan->copy);
+    }
+
+    private function renewalRefusal(Loan $loan, User $member, Copy $copy): ?RuleViolation
+    {
+        if (! $loan->isOpen()) {
+            return new RuleViolation('loan_closed', 'This item has already been returned.');
+        }
+        $type = $member->memberType;
+        if ($this->calendar->isOverdue($loan->due_on)) {
+            return new RuleViolation('overdue', 'Overdue items cannot be renewed. Please return it to the desk.');
+        }
+        if ($loan->renewals >= $type->max_renewals) {
+            return new RuleViolation('renewal_limit', "This item has been renewed the maximum of {$type->max_renewals} times.");
+        }
+        if ($this->standing->hasWaitingHolds($copy->title_id)) {
+            return new RuleViolation('holds_waiting', 'Another member is waiting for this title, so it cannot be renewed.');
+        }
+        $blocks = $this->standing->borrowingBlocks($member, countingNewLoan: false);
+        if ($blocks !== []) {
+            return new RuleViolation($blocks[0]->reason, implode(' ', array_map(fn ($b) => $b->getMessage(), $blocks)));
+        }
+        if ($this->calendar->dueDate($type->loan_days)->toDateString() <= $loan->due_on->toDateString()) {
+            return new RuleViolation('renewal_too_early', 'Renewing today would not move the due date later.');
+        }
+
+        return null;
     }
 
     /**

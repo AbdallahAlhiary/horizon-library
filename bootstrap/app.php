@@ -12,6 +12,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -53,5 +55,23 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->withInput($request->except(['password', 'password_confirmation']))
                 ->withErrors(['rule' => $e->getMessage()])
                 ->with('rule', ['reason' => $e->reason, 'overridable' => $e->overridable]);
+        });
+
+        // Inertia visits get a page in the app's own style instead of the framework's error screen.
+        $exceptions->respond(function (Response $response, Throwable $e, Request $request) {
+            $status = $response->getStatusCode();
+            if ($request->expectsJson() || ! $request->header('X-Inertia') && app()->hasDebugModeEnabled()) {
+                return $response;
+            }
+            if ($status === 419) {
+                Inertia::flash('toast', ['type' => 'error', 'message' => 'The page had expired, so nothing was saved. Please try again.']);
+
+                return back();
+            }
+            if (in_array($status, [403, 404, 429, 500, 503], true)) {
+                return Inertia::render('error', ['status' => $status])->toResponse($request)->setStatusCode($status);
+            }
+
+            return $response;
         });
     })->create();

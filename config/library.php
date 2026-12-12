@@ -24,4 +24,8 @@ return [
 
     // Password for every demo account. Required when seeding in production.
     'demo_password' => env('DEMO_PASSWORD'),
+
+    // On a public demonstration, list the demo accounts on the sign-in page so
+    // visitors can try each role. Never enable this for a real library.
+    'show_demo_accounts' => (bool) env('DEMO_SHOW_ACCOUNTS', false),
 ];

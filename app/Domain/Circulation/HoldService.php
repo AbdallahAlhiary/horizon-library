@@ -48,6 +48,8 @@ final class HoldService
                 $member = User::query()->lockForUpdate()->with('memberType')->findOrFail($member->id);
                 $this->standing->assertActiveMember($member);
                 $type = $member->memberType;
+                // Members read these messages about themselves; staff read them about someone else.
+                [$who, $has] = $actor->is($member) ? ['You', 'have'] : [$member->name, 'has'];
 
                 $statuses = $title->copies()->pluck('status');
                 if ($statuses->contains(CopyStatus::Available)) {
@@ -63,16 +65,16 @@ final class HoldService
                     ->whereHas('copy', fn ($q) => $q->where('title_id', $title->id))
                     ->exists();
                 if ($borrowing) {
-                    throw new RuleViolation('already_borrowing', "{$member->name} already has a copy of this title on loan.");
+                    throw new RuleViolation('already_borrowing', "{$who} already {$has} a copy of this title on loan.");
                 }
 
                 if (Hold::query()->open()->where('member_id', $member->id)->where('title_id', $title->id)->exists()) {
-                    throw new RuleViolation('already_holding', "{$member->name} already has a hold on this title.");
+                    throw new RuleViolation('already_holding', "{$who} already {$has} a hold on this title.");
                 }
 
                 if ($this->standing->openHolds($member) >= $type->max_holds) {
                     throw new RuleViolation('hold_limit',
-                        "{$member->name} has reached the limit of {$type->max_holds} holds for {$type->name} members.");
+                        "{$who} {$has} reached the limit of {$type->max_holds} holds for {$type->name} members.");
                 }
 
                 $hold = Hold::query()->create([

@@ -41,11 +41,11 @@ class AccountSecurityTest extends TestCase
     public function test_suspension_takes_effect_on_the_next_request()
     {
         $user = User::factory()->create();
-        $this->actingAs($user)->get(route('dashboard'))->assertOk();
+        $this->actingAs($user)->get(route('catalogue.index'))->assertOk();
 
         $user->forceFill(['status' => 'suspended'])->save();
 
-        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->get(route('catalogue.index'))->assertRedirect(route('login'));
         $this->assertGuest();
     }
 
