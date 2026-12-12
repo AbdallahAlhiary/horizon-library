@@ -10,7 +10,8 @@ use DateTimeInterface;
  * Business dates in the library's own time zone.
  *
  * Due dates and pickup deadlines never fall on a day the library is closed:
- * they move forward to the next open day. Overdue days are calendar days.
+ * they move forward to the next open day. Days the library was closed are
+ * not counted as days late, since nothing could be returned on them.
  */
 final class LibraryCalendar
 {
@@ -58,13 +59,23 @@ final class LibraryCalendar
         return $this->nextOpenDay($this->today()->addDays($pickupDays))->endOfDay()->utc();
     }
 
-    /** Whole days late if the item comes back at the given moment (0 when on time). */
+    /** Whole open days late if the item comes back at the given moment (0 when on time). */
     public function daysOverdue(DateTimeInterface $dueOn, DateTimeInterface $at): int
     {
         $due = CarbonImmutable::parse(CarbonImmutable::instance($dueOn)->toDateString(), $this->timezone());
         $returned = $this->localDate($at);
 
-        return max(0, (int) $due->diffInDays($returned, false));
+        $days = (int) $due->diffInDays($returned, false);
+        if ($days <= 0) {
+            return 0;
+        }
+
+        $closed = LibraryClosure::query()
+            ->where('closed_on', '>', $due->toDateString())
+            ->where('closed_on', '<=', $returned->toDateString())
+            ->count();
+
+        return max(0, $days - $closed);
     }
 
     public function isOverdue(DateTimeInterface $dueOn): bool

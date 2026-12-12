@@ -237,4 +237,47 @@ class HoldQueueTest extends TestCase
 
         $this->assertCopyStatus(CopyStatus::OnHoldShelf, $title, 2);
     }
+
+    public function test_holds_are_cancelled_and_members_told_when_the_last_lendable_copy_goes(): void
+    {
+        $title = $this->titleWithCopies(2);
+        $this->copies()->setStatus($this->librarian, $this->copyOf($title, 1), CopyStatus::InRepair);
+        $this->lend($this->member(), $title, 2);
+        [$first, $second] = [$this->member(), $this->member()];
+        $this->holds()->place($first, $first, $title);
+        $this->holds()->place($second, $second, $title);
+
+        // A copy is still on loan: the queue stays.
+        $this->copies()->setStatus($this->librarian, $this->copyOf($title, 1), CopyStatus::Withdrawn);
+        $this->assertSame(2, Hold::query()->where('status', HoldStatus::Waiting)->count());
+
+        // The loaned copy comes back and goes to the first in line; then it is lost from the shelf.
+        $this->giveBack($title, 2);
+        $this->holds()->cancel($first, Hold::query()->where('member_id', $first->id)->firstOrFail());
+        $this->assertSame(HoldStatus::Ready, Hold::query()->where('member_id', $second->id)->firstOrFail()->status);
+        $this->holds()->cancel($this->librarian, Hold::query()->where('member_id', $second->id)->firstOrFail());
+        $third = $this->member();
+        $this->copies()->setStatus($this->librarian, $this->copyOf($title, 2), CopyStatus::InRepair);
+        $this->holds()->place($third, $third, $title);
+        $this->copies()->setStatus($this->librarian, $this->copyOf($title, 2), CopyStatus::Lost);
+
+        $hold = Hold::query()->where('member_id', $third->id)->firstOrFail();
+        $this->assertSame(HoldStatus::Cancelled, $hold->status);
+        $this->assertNotNull($hold->closed_at);
+        $this->assertDatabaseHas('notices', ['user_id' => $third->id, 'kind' => 'hold_cancelled']);
+        $this->assertDatabaseHas('audit_events', ['action' => 'hold.cancelled', 'subject_id' => $hold->id]);
+    }
+
+    public function test_moving_the_only_copy_away_cancels_the_waiting_holds(): void
+    {
+        $title = $this->titleWithCopies(1);
+        $this->copies()->setStatus($this->librarian, $this->copyOf($title), CopyStatus::InRepair);
+        $member = $this->member();
+        $this->holds()->place($member, $member, $title);
+
+        $this->copies()->moveToTitle($this->librarian, $this->copyOf($title), $this->titleWithCopies(1));
+
+        $this->assertSame(HoldStatus::Cancelled, Hold::query()->where('member_id', $member->id)->firstOrFail()->status);
+        $this->assertDatabaseHas('notices', ['user_id' => $member->id, 'kind' => 'hold_cancelled']);
+    }
 }

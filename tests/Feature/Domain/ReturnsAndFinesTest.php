@@ -6,6 +6,7 @@ use App\Domain\Circulation\CirculationService;
 use App\Enums\CopyStatus;
 use App\Models\AuditEvent;
 use App\Models\Fine;
+use App\Models\LibraryClosure;
 use App\Models\Notice;
 use Illuminate\Auth\Access\AuthorizationException;
 use Tests\Concerns\BuildsLibrary;
@@ -45,6 +46,23 @@ class ReturnsAndFinesTest extends TestCase
         $this->travelTo(now()->setTimezone('Asia/Amman')->setDate(2026, 3, 24)->setTime(0, 30));
 
         $this->assertSame(1, $this->giveBack($title)->daysOverdue);
+    }
+
+    public function test_days_the_library_was_closed_are_not_counted_late(): void
+    {
+        $title = $this->titleWithCopies();
+        $loan = $this->lend($this->member(), $title);
+        $this->assertSame('2026-03-23', $loan->due_on->toDateString());
+        foreach (['2026-03-20', '2026-03-25', '2026-03-26', '2026-04-30'] as $day) {
+            LibraryClosure::query()->create(['closed_on' => $day, 'reason' => 'Closed']);
+        }
+        // Four calendar days after the due date, two of them closed.
+        $this->travelTo(now()->setTimezone('Asia/Amman')->setDate(2026, 3, 27)->setTime(12, 0));
+
+        $result = $this->giveBack($title);
+
+        $this->assertSame(2, $result->daysOverdue);
+        $this->assertSame(2 * $loan->fine_per_day_minor, $result->fine->amount_minor);
     }
 
     /** D3: the original accepted any return date, producing JOD 1,444 for one book. */

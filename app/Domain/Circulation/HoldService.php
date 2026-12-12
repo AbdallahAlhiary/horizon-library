@@ -155,6 +155,35 @@ final class HoldService
     }
 
     /**
+     * When the last copy of a title that could ever reach the hold shelf is
+     * lost, withdrawn or moved away, the people still waiting would wait for
+     * ever: cancel their holds and tell them. The caller must hold the title lock.
+     */
+    public function releaseIfUnservable(?User $actor, Title $title): int
+    {
+        $servable = [CopyStatus::Available, CopyStatus::OnLoan, CopyStatus::OnHoldShelf, CopyStatus::InRepair];
+        if (Copy::query()->where('title_id', $title->id)->whereIn('status', $servable)->exists()) {
+            return 0;
+        }
+
+        $waiting = Hold::query()
+            ->where('title_id', $title->id)
+            ->where('status', HoldStatus::Waiting)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+        foreach ($waiting as $hold) {
+            $hold->forceFill(['status' => HoldStatus::Cancelled, 'closed_at' => now()])->save();
+            $this->notices->send($hold->member_id, NoticeKind::HoldCancelled,
+                "Your hold on \"{$title->title}\" has been cancelled: the library no longer has a copy it can lend.",
+                "hold_cancelled:{$hold->id}");
+            $this->audit->record($actor, 'hold.cancelled', $hold, ['reason' => 'no_copies']);
+        }
+
+        return $waiting->count();
+    }
+
+    /**
      * Give a copy that has just become free to the next member in the queue,
      * or put it back on the open shelf. The caller must hold locks on the
      * title and the copy.

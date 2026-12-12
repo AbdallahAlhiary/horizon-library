@@ -63,7 +63,7 @@ final class CopyService
         }
 
         return Transactions::run(function () use ($staff, $copy, $status, $note) {
-            Title::query()->lockForUpdate()->findOrFail($copy->title_id);
+            $title = Title::query()->lockForUpdate()->findOrFail($copy->title_id);
             $copy = Copy::query()->lockForUpdate()->findOrFail($copy->id);
             $this->assertNotInCirculation($copy);
 
@@ -75,6 +75,7 @@ final class CopyService
                 $copy->forceFill(['status' => $status])->save();
             }
             $this->audit->record($staff, 'copy.status_changed', $copy, ['from' => $from->value, 'to' => $copy->status->value]);
+            $this->holds->releaseIfUnservable($staff, $title);
 
             return $copy;
         });
@@ -98,6 +99,7 @@ final class CopyService
                 $this->holds->shelveOrAssign($copy->refresh());
             }
             $this->audit->record($staff, 'copy.moved', $copy, ['from_title' => $from, 'to_title' => $target->id]);
+            $this->holds->releaseIfUnservable($staff, Title::query()->findOrFail($from));
 
             return $copy;
         });

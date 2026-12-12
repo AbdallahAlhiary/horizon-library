@@ -121,6 +121,7 @@ export type Notice = {
         | 'overdue'
         | 'hold_ready'
         | 'hold_expired'
+        | 'hold_cancelled'
         | 'fine_assessed';
     body: string;
     read: boolean;

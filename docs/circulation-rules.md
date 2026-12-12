@@ -47,7 +47,8 @@ gives a fresh loan period from today.
 
 The return time is the server's clock. Days late are counted in library time
 (an item due on the 23rd and returned at 00:30 on the 24th is one day late).
-The fine is days late times the loan's rate, never more than the loan's cap.
+Days the library was closed are not counted, since nothing could be returned
+on them. The fine is days late times the loan's rate, never more than the loan's cap.
 The member gets a notice.
 
 The copy then goes to the first waiting member whose account is active, or
@@ -67,6 +68,9 @@ back to the open shelf.
 - Cancelling a ready hold passes the copy on in the same way.
 - New copies, and copies coming back from repair, serve the queue before the
   open shelf.
+- If the last copy that could serve the queue is marked lost or withdrawn, or
+  moved to another title, the waiting holds are cancelled and each member is
+  told why.
 
 ## Fines
 

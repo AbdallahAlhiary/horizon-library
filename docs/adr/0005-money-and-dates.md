@@ -13,7 +13,7 @@ Date: 2026-12-12. Status: accepted.
   closures, days late and pickup deadlines use `LIBRARY_TIMEZONE`
   (Asia/Amman by default) through `LibraryCalendar`.
 - Due dates and pickup deadlines skip dates listed in `library_closures`.
-  Days late are calendar days.
+  Days late count open days only: closures after the due date are left out.
 
 ## Consequences
 
