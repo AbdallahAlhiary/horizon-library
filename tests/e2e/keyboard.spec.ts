@@ -4,13 +4,10 @@ import { signIn } from './support';
 test.describe('keyboard', () => {
     test('the skip link is the first stop and moves focus to the content', async ({
         page,
-        browserName,
     }) => {
-        // Safari only tabs to links when the option-tab setting is on.
-        test.skip(
-            browserName === 'webkit',
-            'WebKit skips links on Tab by default',
-        );
+        // Runs in all three engines. Desktop Safari itself only tabs to links with
+        // Option-Tab unless "Press Tab to highlight each item" is on; that is a
+        // Safari setting, and the link is the first stop either way.
         await signIn(page, 'member');
         await page.keyboard.press('Tab');
         const skip = page.getByRole('link', { name: 'Skip to content' });
