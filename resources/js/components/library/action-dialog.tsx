@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -36,9 +36,33 @@ export function ActionDialog({
     destructive?: boolean;
     children?: ReactNode;
 }) {
+    // Remember what had focus before the dialog opened, and put focus back
+    // there when it closes, even when the caller unmounts the dialog.
+    const returnTo = useRef<HTMLElement | null>(null);
+    if (open && returnTo.current === null && typeof document !== 'undefined') {
+        returnTo.current = document.activeElement as HTMLElement | null;
+    }
+    const restore = () => {
+        const target = returnTo.current;
+        returnTo.current = null;
+        if (target?.isConnected) {
+            requestAnimationFrame(() => target.focus());
+        }
+    };
+    useEffect(() => restore, []);
+
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-md">
+        <Dialog
+            open={open}
+            onOpenChange={(next) => {
+                if (!next) restore();
+                onOpenChange(next);
+            }}
+        >
+            <DialogContent
+                className="sm:max-w-md"
+                onCloseAutoFocus={(event) => event.preventDefault()}
+            >
                 <form
                     className="grid gap-5"
                     onSubmit={(event) => {

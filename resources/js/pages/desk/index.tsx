@@ -62,7 +62,7 @@ function ScanField({
     error?: string;
     autoFocus?: boolean;
 }) {
-    useDeskFocus(inputRef, autoFocus);
+    useDeskFocus(inputRef, autoFocus === true);
 
     return (
         <div className="grid gap-1.5">

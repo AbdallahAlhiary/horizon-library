@@ -26,7 +26,8 @@ const copy: Record<number, { title: string; body: string }> = {
 };
 
 export default function ErrorPage({ status }: { status: number }) {
-    const message = copy[status] ?? copy[500];
+    // A wrong method on a real address (a bookmarked form URL) reads as "not here".
+    const message = copy[status === 405 ? 404 : status] ?? copy[500];
 
     return (
         <>

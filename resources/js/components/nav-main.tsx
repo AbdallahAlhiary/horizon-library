@@ -15,7 +15,7 @@ export function NavMain({ items, label }: { items: NavItem[]; label: string }) {
 
     return (
         <SidebarGroup className="px-2 py-1">
-            <SidebarGroupLabel className="text-[0.75rem] font-medium text-sidebar-foreground/60">
+            <SidebarGroupLabel className="text-[0.75rem] font-medium text-muted-foreground">
                 {label}
             </SidebarGroupLabel>
             <SidebarMenu>

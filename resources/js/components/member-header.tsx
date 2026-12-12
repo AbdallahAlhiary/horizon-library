@@ -70,11 +70,11 @@ export function MemberHeader() {
                     })}
                 </nav>
                 <DropdownMenu>
-                    <DropdownMenuTrigger
-                        className="rounded-full sm:ml-auto"
-                        aria-label={`Account menu for ${auth.user.name}`}
-                    >
-                        <Avatar className="size-8">
+                    <DropdownMenuTrigger className="rounded-full sm:ml-auto">
+                        <span className="sr-only">
+                            Account menu for {auth.user.name}
+                        </span>
+                        <Avatar className="size-8" aria-hidden="true">
                             <AvatarFallback className="bg-secondary text-xs font-semibold">
                                 {initials(auth.user.name)}
                             </AvatarFallback>
