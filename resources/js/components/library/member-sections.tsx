@@ -479,7 +479,7 @@ export function FinesList({
                 {rows.map((fine) => (
                     <li key={fine.id} className="px-4 py-3">
                         <div className="flex flex-wrap items-start gap-x-6 gap-y-2">
-                            <div className="min-w-0 flex-1">
+                            <div className="min-w-0 flex-1 basis-full sm:basis-0">
                                 <p className="font-book text-[1.02rem] font-medium">
                                     {fine.title}
                                 </p>

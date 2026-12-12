@@ -16,6 +16,7 @@ database and the deployment configuration.
 | Catalogue and copies                       |        | ✓              | ✓              |
 | Register, suspend or reset members         |        | ✓              | ✓              |
 | Create, suspend, reset or change staff     |        |                | ✓              |
+| Lending rules, closed days, audit log      |        |                | ✓              |
 
 This is the permission model the services enforce today. Routes use
 `role:staff` and `role:admin` middleware. The services check the
@@ -40,16 +41,23 @@ rights.
 - Optional two-factor authentication (from the starter kit), with its own rate
   limit. Remember-me issues a real long-lived cookie.
 - Sign-out is POST only and CSRF protected.
+- Demo accounts are listed on the sign-in page only when `DEMO_SHOW_ACCOUNTS`
+  is true; it is off by default.
 - Password rules in production (`Password::defaults()`): at least 12
   characters, mixed case, letters, numbers, symbols, and not found in known
   breaches. The settings page uses them; the staff account forms built next
-  must use them too, because the services do not check strength.
+  use them too (member registration, staff accounts, desk password resets),
+  because the services do not check strength.
 
 **Browser**
 
 - Content security policy: `default-src 'self'`, scripts and styles only from
   this origin or with a per-request nonce, `object-src 'none'`,
   `frame-ancestors 'none'`, `form-action 'self'`. No `unsafe-inline`.
+  Two UI libraries add `<style>` elements at run time; a small nonce'd script
+  in `app.blade.php` gives those elements the page's nonce, so the policy
+  stays strict. The browser tests load pages as every role and fail on any
+  policy violation or console error.
 - `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`,
   `Cross-Origin-Opener-Policy`, a restrictive `Permissions-Policy`, and HSTS
   over HTTPS.
@@ -80,20 +88,28 @@ rights.
 - `composer audit` and `npm audit --omit=dev` reported no known
   vulnerabilities on 12 December 2026.
 
+**Authorisation tests**
+
+- `RouteRoleMatrixTest` lists every named route with the roles allowed to use
+  it, fails if a new route has no decision, and checks each role against each
+  guarded route, plus guests and members acting on other members' records.
+- Waivers are administrator-only in the routes and in `FineService`, need a
+  written reason, and are audited.
+- The browser tests repeat the key boundaries through the real pages: a
+  member sending a valid, CSRF-protected request to a desk action gets 403.
+
 ## Open items
 
-1. **Controller-level authorisation tests.** The route guards and service
-   checks are tested, but the staff and member pages do not exist yet. The next
-   stage must add a request-level matrix test for every route and role.
-2. **Database role.** The app currently connects as the schema owner, which
+1. **Database role.** The app currently connects as the schema owner, which
    could disable triggers. In hosting, migrations should run as the owner and
    the app as a role with only `SELECT, INSERT, UPDATE` (and `DELETE` on
    sessions, cache and jobs).
-3. **Two-factor for administrators.** Optional in the public demo so visitors
-   can try the administrator account. A real deployment must require it for
-   every administrator account.
-4. **CSP in the browser.** The policy is covered by tests at header level;
-   checking every page in real browsers belongs with the frontend stage.
-5. **Container image.** The Dockerfile could not be built in the development
+2. **Two-factor for administrators.** Optional in the public demo so visitors
+   can try the administrator account. **A real deployment must require it for
+   every administrator account**, for example with middleware on the admin
+   routes that sends an administrator without two-factor to the security
+   settings page.
+3. **Container image.** The Dockerfile could not be built in the development
    sandbox (Debian package mirrors are unreachable there); the CI job builds and
-   smoke-tests it.
+   smoke-tests it. CI has not run yet, so the PHP 8.4 run is also unconfirmed
+   (development used PHP 8.3).

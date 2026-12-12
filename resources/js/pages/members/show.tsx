@@ -131,13 +131,19 @@ export default function MemberShow({
                                                         {h.barcode}
                                                     </span>
                                                 </Td>
-                                                <Td className="figures">
+                                                <Td
+                                                    className="figures"
+                                                    label="Borrowed"
+                                                >
                                                     {formatMoment(
                                                         h.loaned_at,
                                                         'date',
                                                     )}
                                                 </Td>
-                                                <Td className="figures">
+                                                <Td
+                                                    className="figures"
+                                                    label="Returned"
+                                                >
                                                     {formatMoment(
                                                         h.returned_at,
                                                         'date',

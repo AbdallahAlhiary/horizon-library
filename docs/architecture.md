@@ -25,6 +25,24 @@ Browser ── HTTPS ── FrankenPHP (Laravel 13, PHP 8.4) ── PostgreSQL
 The services check roles themselves (`App\Domain\Guard`), so a controller that
 forgets its policy still cannot let a member issue a loan.
 
+## HTTP layer
+
+Controllers are grouped by who uses them: `Http/Controllers` (catalogue,
+holds, renewals, home redirect), `Member` (My library, notices), `Staff`
+(desk, members, accounts, payments, hold shelf, overdue, titles, copies) and
+`Admin` (staff, waivers, lending rules, closed days, audit log). Each one
+validates, calls a single service method and redirects back with a short
+message; read pages are shaped by presenters in `Http/Presenters` so the
+React side gets exactly the fields it shows and nothing private.
+`HandleInertiaRequests` shares only the signed-in user's id, name, email, role
+and card number, plus library settings (time zone, currency, password hint).
+Errors 403, 404, 405, 429, 500 and 503 render the app's own error page; an
+expired form (419) returns to the page with a message.
+
+Routes are named and checked by `RouteRoleMatrixTest`; the front end calls
+them through generated Wayfinder helpers, so a renamed route fails the type
+check instead of a click.
+
 ## Domain services
 
 - `Circulation\CirculationService`: checkout, renewal, check-in.
@@ -33,6 +51,7 @@ forgets its policy still cannot let a member issue a loan.
 - `Fines\FineService`: payments and waivers.
 - `Catalogue\TitleService`, `Catalogue\CopyService`: catalogue records and copies.
 - `Accounts\AccountService`: members, staff, roles, suspension.
+- `Rules\LibraryRules`: lending rules per membership and closed days, audited.
 - `Maintenance\MaintenanceRunner`: hold expiry and reminders.
 - `LibraryCalendar`, `Money`, `AuditLog`, `Notices`, `Transactions`: shared helpers.
 

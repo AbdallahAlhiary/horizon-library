@@ -15,6 +15,26 @@ that commit. Laravel is © Taylor Otwell.
 The UI components follow [shadcn/ui](https://ui.shadcn.com) (MIT) and use
 [Radix UI](https://www.radix-ui.com) primitives (MIT).
 
+## Fonts
+
+Served from the app's own built assets through the Fontsource packages:
+
+- **Public Sans** (`@fontsource-variable/public-sans`), © 2015 The Public Sans
+  Project Authors, SIL Open Font License 1.1.
+- **Newsreader** (`@fontsource-variable/newsreader`), © 2020 The Newsreader
+  Project Authors, SIL Open Font License 1.1.
+
+The licence texts ship in each package's `LICENSE` file. The fonts are used
+unmodified.
+
+## Development and test tools
+
+Not part of the application or the built assets:
+
+- **Playwright** (`@playwright/test`), Apache-2.0, for the browser tests.
+- **axe-core** and **@axe-core/playwright**, MPL-2.0, for the accessibility
+  scans, used unmodified.
+
 ## Installed dependencies
 
 Packages are installed from Composer and npm, not copied into this repository.
