@@ -1,11 +1,13 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/react-starter-kit",
+    "name": "abdallahalhiary/horizon-library",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "A library circulation system: catalogue, copies, loans, holds and fines.",
     "keywords": [
+        "library",
         "laravel",
-        "framework"
+        "inertia",
+        "postgresql"
     ],
     "license": "MIT",
     "require": {
@@ -97,8 +99,7 @@
         "laravel": {
             "dont-discover": [],
             "installer": {
-                "post-create-project": [
-                ]
+                "post-create-project": []
             }
         }
     },

@@ -17,6 +17,11 @@ return [
     // Scheduled maintenance runs at most this often, and on wake-up when stale.
     'maintenance_interval_minutes' => (int) env('LIBRARY_MAINTENANCE_INTERVAL', 60),
 
+    // Behind a hosting proxy (Render), trust the X-Forwarded-* headers set by the
+    // immediate peer only, so client IPs and HTTPS are seen correctly but cannot be forged
+    // by adding headers further up the chain.
+    'trust_proxy' => (bool) env('TRUST_PROXY', false),
+
     // Password for every demo account. Required when seeding in production.
     'demo_password' => env('DEMO_PASSWORD'),
 ];

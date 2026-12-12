@@ -9,9 +9,37 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: horizon
+          POSTGRES_PASSWORD: horizon
+          POSTGRES_DB: horizon_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U horizon -d horizon_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: horizon_test
+      DB_USERNAME: horizon
+      DB_PASSWORD: horizon
 
     steps:
       - name: Checkout code
@@ -22,7 +50,8 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
+          extensions: pdo_pgsql, pcntl, posix
           tools: composer:v2
           coverage: none
 
@@ -30,9 +59,82 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+          cache: npm
 
-      - name: Setup Application
-        run: composer setup
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --no-progress --prefer-dist
+          npm ci
 
-      - name: Run CI Checks
-        run: composer ci:check
+      - name: Prepare application
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          npm run build
+
+      - name: Frontend checks
+        run: |
+          npm run check
+          npm run types:check
+
+      - name: PHP style and static analysis
+        run: |
+          vendor/bin/pint --test
+          vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Tests (unit, feature and concurrency, on PostgreSQL)
+        run: php artisan test
+
+      - name: Migrations roll back and seed cleanly
+        run: |
+          php artisan migrate:fresh --force
+          php artisan migrate:rollback --force
+          php artisan migrate --force --seed
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: ci
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: horizon
+          POSTGRES_PASSWORD: horizon
+          POSTGRES_DB: horizon
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U horizon -d horizon"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the container image
+        run: docker build -t horizon-library:ci .
+
+      - name: Start it against PostgreSQL and check it answers
+        run: |
+          docker run -d --name app --network host \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" \
+            -e APP_URL=http://127.0.0.1:8080 \
+            -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 \
+            -e DB_DATABASE=horizon -e DB_USERNAME=horizon -e DB_PASSWORD=horizon \
+            horizon-library:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8080/up && break
+            sleep 2
+          done
+          curl -fsS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/login
+          curl -fsSI http://127.0.0.1:8080/login | grep -i "content-security-policy"
+
+      - name: Container logs
+        if: always()
+        run: docker logs app || true
