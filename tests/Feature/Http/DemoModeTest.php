@@ -3,6 +3,7 @@
 namespace Tests\Feature\Http;
 
 use App\Enums\AccountStatus;
+use App\Models\AuditEvent;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Tests\Concerns\BuildsLibrary;
@@ -119,5 +120,23 @@ class DemoModeTest extends TestCase
             ->post(route('login.store'), ['email' => 'member@horizon.test', 'password' => 'password'])
             ->assertSessionHasErrors('email');
         $this->assertGuest();
+    }
+
+    public function test_the_demo_audit_log_keeps_no_visitor_addresses(): void
+    {
+        $this->freezeSecond();
+        $this->post(route('login.store'), ['email' => 'member@horizon.test', 'password' => 'password']);
+        auth()->logout();
+        foreach (range(1, 6) as $_) {
+            $this->post(route('login.store'), ['email' => 'someone.real@example.com', 'password' => 'guess']);
+        }
+
+        $details = AuditEvent::query()->where('action', 'like', 'auth.%')->pluck('details');
+        $this->assertNotEmpty($details);
+        foreach ($details as $detail) {
+            $this->assertArrayNotHasKey('ip', $detail);
+            $this->assertArrayNotHasKey('email', $detail);
+        }
+        $this->assertTrue(AuditEvent::query()->where('action', 'auth.locked_out')->exists());
     }
 }

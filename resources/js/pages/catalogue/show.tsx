@@ -173,10 +173,16 @@ function StaffHold({ title }: { title: TitleDetail }) {
 function CopyStatusDialog({
     copy,
     statuses,
+    waiting,
+    lastLendable,
     onClose,
 }: {
     copy: Copy;
     statuses: { value: string; label: string }[];
+    /** Members waiting in the holds queue for this title. */
+    waiting: number;
+    /** No other copy of the title could ever reach the hold shelf. */
+    lastLendable: boolean;
     onClose: () => void;
 }) {
     const form = useForm<{ status: string; note: string }>({
@@ -203,6 +209,17 @@ function CopyStatusDialog({
             }
         >
             <RuleNotice message={ruleError(form.errors)} />
+            <RuleNotice
+                tone="warning"
+                message={
+                    lastLendable &&
+                    waiting > 0 &&
+                    (form.data.status === 'lost' ||
+                        form.data.status === 'withdrawn')
+                        ? `This is the last copy that could serve the holds queue. Saving cancels ${waiting === 1 ? 'the waiting hold, and the member is told why.' : `all ${waiting} waiting holds, and each member is told why.`}`
+                        : undefined
+                }
+            />
             <Field label="Status" error={form.errors.status}>
                 {(props) => (
                     <NativeSelect
@@ -591,6 +608,22 @@ export default function TitleShow({
                 <CopyStatusDialog
                     copy={editing}
                     statuses={manualStatuses}
+                    waiting={
+                        (queue ?? []).filter((h) => h.status === 'waiting')
+                            .length
+                    }
+                    lastLendable={
+                        !title.copies.some(
+                            (c) =>
+                                c.id !== editing.id &&
+                                [
+                                    'available',
+                                    'on_loan',
+                                    'on_hold_shelf',
+                                    'in_repair',
+                                ].includes(c.status),
+                        )
+                    }
                     onClose={() => setEditing(null)}
                 />
             )}

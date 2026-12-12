@@ -116,7 +116,11 @@ function RulesForm({ type }: { type: MemberType }) {
                     <legend className="mb-2 text-sm font-semibold">
                         Late fees, in dinars
                     </legend>
-                    {amount('fine_per_day', 'Per day late')}
+                    {amount(
+                        'fine_per_day',
+                        'Per day late',
+                        'Days the library is closed are not counted.',
+                    )}
                     {amount(
                         'fine_cap',
                         'Most per item',
