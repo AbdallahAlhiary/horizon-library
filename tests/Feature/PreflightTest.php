@@ -63,4 +63,13 @@ class PreflightTest extends TestCase
             ->expectsOutputToContain('Cannot connect to the database as the pgsql role')
             ->assertFailed();
     }
+
+    public function test_only_postgresql_is_accepted(): void
+    {
+        config(['database.default' => 'sqlite']);
+
+        $this->artisan('app:preflight', ['--skip-database' => true])
+            ->expectsOutputToContain('DB_CONNECTION must be pgsql')
+            ->assertFailed();
+    }
 }

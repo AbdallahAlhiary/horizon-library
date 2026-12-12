@@ -42,6 +42,9 @@ class Preflight extends Command
             }
         }
 
+        if (config('database.default') !== 'pgsql') {
+            $errors[] = 'DB_CONNECTION must be pgsql: Horizon Library relies on PostgreSQL triggers and constraints.';
+        }
         foreach (['host', 'database', 'username'] as $field) {
             if ((string) config("database.connections.pgsql.{$field}") === '') {
                 $errors[] = 'DB_'.strtoupper($field).' is not set.';

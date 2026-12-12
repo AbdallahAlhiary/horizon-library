@@ -20,8 +20,8 @@ const copy: Record<number, { title: string; body: string }> = {
         body: 'Nothing you did caused this. Try again in a moment; if it keeps happening, tell the library team.',
     },
     503: {
-        title: 'The library system is being updated',
-        body: 'It will be back shortly. Please try again in a few minutes.',
+        title: 'The library system is briefly unavailable',
+        body: 'It is being updated or is starting up again. Please try again in a minute; you are still signed in.',
     },
 };
 
