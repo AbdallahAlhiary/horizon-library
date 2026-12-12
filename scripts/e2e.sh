@@ -15,7 +15,8 @@ if [ $# -gt 0 ]; then browsers=("$@"); else browsers=(chromium firefox webkit); 
 status=0
 for browser in "${browsers[@]}"; do
     echo "== $browser"
-    php artisan migrate:fresh --seed --force --quiet
+    php artisan migrate:fresh --database=pgsql_migrations --force --quiet
+    php artisan db:seed --force --quiet
     php artisan cache:clear --quiet
     if [ -n "${PLAYWRIGHT_IMAGE:-}" ]; then
         docker run --rm --network host --ipc=host -v "$PWD":/app -w /app \
