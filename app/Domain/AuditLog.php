@@ -12,11 +12,17 @@ final class AuditLog
     /** @param  array<string, mixed>  $details */
     public function record(?User $actor, string $action, Model $subject, array $details = []): void
     {
+        $this->write($actor?->id, $action, $subject->getTable(), (int) $subject->getKey(), $details);
+    }
+
+    /** @param  array<string, mixed>  $details */
+    public function write(?int $actorId, string $action, string $subjectType, ?int $subjectId, array $details = []): void
+    {
         AuditEvent::query()->create([
-            'actor_id' => $actor?->id,
+            'actor_id' => $actorId,
             'action' => $action,
-            'subject_type' => $subject->getTable(),
-            'subject_id' => $subject->getKey(),
+            'subject_type' => $subjectType,
+            'subject_id' => $subjectId,
             'details' => $details,
         ]);
     }

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\AccountStatus;
 use App\Models\User;
+use Illuminate\Auth\Events\Lockout;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -37,7 +38,9 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::authenticateUsing(function (Request $request): ?User {
             $user = User::query()->where('email', Str::lower((string) $request->input('email')))->first();
 
-            if ($user === null || ! Hash::check((string) $request->input('password'), $user->password)) {
+            // Hash even when the address is unknown, so response time does not reveal which addresses exist.
+            $hash = $user->password ?? self::dummyHash();
+            if (! Hash::check((string) $request->input('password'), $hash) || $user === null) {
                 return null;
             }
 
@@ -49,6 +52,30 @@ class FortifyServiceProvider extends ServiceProvider
 
             return $user;
         });
+    }
+
+    /**
+     * Show the wait on the sign-in form like any other error, and record the lockout.
+     *
+     * @param  array<string, string>  $headers
+     */
+    private function lockedOut(Request $request, array $headers): never
+    {
+        event(new Lockout($request));
+        $seconds = (int) ($headers['Retry-After'] ?? 60);
+
+        $wait = $seconds <= 90 ? "{$seconds} seconds" : ((int) ceil($seconds / 60)).' minutes';
+
+        throw ValidationException::withMessages([
+            Fortify::username() => "Too many sign-in attempts. Please try again in {$wait}.",
+        ])->status(429);
+    }
+
+    private static function dummyHash(): string
+    {
+        static $hash = null;
+
+        return $hash ??= Hash::make(Str::random(32));
     }
 
     private function configureViews(): void
@@ -65,7 +92,7 @@ class FortifyServiceProvider extends ServiceProvider
     /**
      * Five attempts a minute per address and IP stops quick guessing from one
      * machine; twenty an hour per address stops slow guessing spread over
-     * many machines. Fortify reports the wait time on the form.
+     * many machines. The wait time is shown on the form.
      */
     private function configureRateLimiting(): void
     {
@@ -77,8 +104,8 @@ class FortifyServiceProvider extends ServiceProvider
             $email = Str::transliterate(Str::lower((string) $request->input(Fortify::username())));
 
             return [
-                Limit::perMinute(5)->by('ip:'.$email.'|'.$request->ip()),
-                Limit::perHour(20)->by('account:'.$email),
+                Limit::perMinute(5)->by('ip:'.$email.'|'.$request->ip())->response($this->lockedOut(...)),
+                Limit::perHour(20)->by('account:'.$email)->response($this->lockedOut(...)),
             ];
         });
     }

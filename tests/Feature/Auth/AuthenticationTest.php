@@ -77,6 +77,7 @@ class AuthenticationTest extends TestCase
 
     public function test_five_wrong_passwords_lock_the_form_for_a_minute()
     {
+        $this->freezeSecond();
         $user = User::factory()->create();
 
         foreach (range(1, 5) as $attempt) {
@@ -85,7 +86,7 @@ class AuthenticationTest extends TestCase
         }
 
         $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
-            ->assertTooManyRequests();
+            ->assertSessionHasErrors(['email' => 'Too many sign-in attempts. Please try again in 60 seconds.']);
         $this->assertGuest();
 
         $this->travel(61)->seconds();
@@ -95,6 +96,7 @@ class AuthenticationTest extends TestCase
 
     public function test_guessing_from_many_addresses_is_limited_per_account()
     {
+        $this->freezeSecond();
         $user = User::factory()->create();
 
         foreach (range(1, 20) as $attempt) {
@@ -105,6 +107,8 @@ class AuthenticationTest extends TestCase
 
         $this->withServerVariables(['REMOTE_ADDR' => '10.0.1.1'])
             ->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
-            ->assertTooManyRequests();
+            ->assertSessionHasErrors(['email' => 'Too many sign-in attempts. Please try again in 60 minutes.']);
+        $this->assertGuest();
+        $this->postJson(route('login.store'), ['email' => $user->email, 'password' => 'password'])->assertTooManyRequests();
     }
 }

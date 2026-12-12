@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\AuditEvent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -106,5 +107,22 @@ class AccountSecurityTest extends TestCase
         $this->actingAs($librarian)->get('/_test/staff')->assertOk();
         $this->actingAs($librarian)->get('/_test/admin')->assertForbidden();
         $this->actingAs($admin)->get('/_test/admin')->assertOk();
+    }
+
+    public function test_sign_ins_failures_and_lockouts_are_audited()
+    {
+        $user = User::factory()->create();
+
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong']);
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password']);
+        $this->post(route('logout'));
+        foreach (range(1, 6) as $i) {
+            $this->post(route('login.store'), ['email' => 'nobody@example.test', 'password' => 'wrong']);
+        }
+
+        $actions = AuditEvent::query()->orderBy('id')->pluck('action')->all();
+        $this->assertSame(['auth.failed', 'auth.signed_in', 'auth.signed_out'], array_slice($actions, 0, 3));
+        $this->assertContains('auth.locked_out', $actions);
+        $this->assertSame($user->id, AuditEvent::query()->where('action', 'auth.signed_in')->value('actor_id'));
     }
 }
