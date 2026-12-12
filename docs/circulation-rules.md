@@ -2,15 +2,15 @@
 
 Rules come from the member's type. The demo has two:
 
-| | Adult | Student |
-| --- | --- | --- |
-| Loan period | 21 days | 14 days |
-| Items at once | 6 | 8 |
-| Renewals per item | 2 | 3 |
-| Open holds | 5 | 5 |
-| Pickup window | 3 days | 3 days |
-| Fine per late day | JOD 0.250 | JOD 0.100 |
-| Fine cap per item | JOD 5.000 | JOD 2.000 |
+|                        | Adult          | Student        |
+| ---------------------- | -------------- | -------------- |
+| Loan period            | 21 days        | 14 days        |
+| Items at once          | 6              | 8              |
+| Renewals per item      | 2              | 3              |
+| Open holds             | 5              | 5              |
+| Pickup window          | 3 days         | 3 days         |
+| Fine per late day      | JOD 0.250      | JOD 0.100      |
+| Fine cap per item      | JOD 5.000      | JOD 2.000      |
 | Borrowing blocked from | JOD 3.000 owed | JOD 2.000 owed |
 
 Amounts are stored in fils (1 JOD = 1,000 fils).
@@ -23,12 +23,12 @@ their hold). Copies in repair, lost or withdrawn cannot be lent.
 
 The loan is refused when the member:
 
-| Reason | Can staff override? |
-| --- | --- |
-| is not a member, or is suspended | No |
-| already has the maximum number of items | Yes, with a reason |
-| has any overdue item | Yes, with a reason |
-| owes fines at or above their threshold | Yes, with a reason |
+| Reason                                  | Can staff override? |
+| --------------------------------------- | ------------------- |
+| is not a member, or is suspended        | No                  |
+| already has the maximum number of items | Yes, with a reason  |
+| has any overdue item                    | Yes, with a reason  |
+| owes fines at or above their threshold  | Yes, with a reason  |
 
 An override needs at least five characters of explanation. It is stored on the
 loan and in the audit log with the rules it overrode.

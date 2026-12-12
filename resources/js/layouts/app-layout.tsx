@@ -1,16 +1,30 @@
-import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
-import type { BreadcrumbItem } from '@/types';
+import { usePage } from '@inertiajs/react';
+import { MemberHeader } from '@/components/member-header';
+import { SkipLink } from '@/components/skip-link';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { configureFormatting } from '@/lib/format';
+import type { AppLayoutProps } from '@/types';
 
-export default function AppLayout({
-    breadcrumbs = [],
-    children,
-}: {
-    breadcrumbs?: BreadcrumbItem[];
-    children: React.ReactNode;
-}) {
-    return (
-        <AppLayoutTemplate breadcrumbs={breadcrumbs}>
-            {children}
-        </AppLayoutTemplate>
+/** Staff work in a sidebar layout; members get a simpler top bar. */
+export default function AppLayout({ children }: AppLayoutProps) {
+    const { auth, library } = usePage().props;
+    configureFormatting(
+        library.timezone,
+        library.currency,
+        library.minor_units,
     );
+
+    if (auth.user.role === 'member') {
+        return (
+            <div className="flex min-h-svh flex-col">
+                <SkipLink />
+                <MemberHeader />
+                <main id="main" tabIndex={-1} className="flex-1 outline-none">
+                    {children}
+                </main>
+            </div>
+        );
+    }
+
+    return <AppSidebarLayout>{children}</AppSidebarLayout>;
 }

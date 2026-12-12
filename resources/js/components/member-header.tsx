@@ -1,0 +1,90 @@
+import { Link, usePage } from '@inertiajs/react';
+import AppLogo from '@/components/app-logo';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { UserMenuContent } from '@/components/user-menu-content';
+import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useInitials } from '@/hooks/use-initials';
+import { cn } from '@/lib/utils';
+import { portal } from '@/routes';
+import catalogue from '@/routes/catalogue';
+
+/** Members have two places to go, so they get a plain top bar instead of a sidebar. */
+export function MemberHeader() {
+    const { auth } = usePage().props;
+    const { isCurrentOrParentUrl } = useCurrentUrl();
+    const initials = useInitials();
+    const links = [
+        { title: 'My library', href: portal(), badge: auth.unread_notices },
+        { title: 'Catalogue', href: catalogue.index(), badge: 0 },
+    ];
+
+    return (
+        <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+            <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-6 sm:px-6 lg:px-8">
+                <Link
+                    href={portal()}
+                    className="flex items-center gap-1 rounded-md"
+                    aria-label="Horizon Library, go to my library"
+                >
+                    <AppLogo />
+                </Link>
+                <nav
+                    aria-label="Main"
+                    className="ml-auto flex items-center gap-1 sm:ml-2"
+                >
+                    {links.map((link) => {
+                        const active = isCurrentOrParentUrl(link.href);
+
+                        return (
+                            <Link
+                                key={link.title}
+                                href={link.href}
+                                prefetch
+                                aria-current={active ? 'page' : undefined}
+                                className={cn(
+                                    'relative rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground pointer-coarse:py-3',
+                                    active &&
+                                        'text-foreground after:absolute after:inset-x-3 after:-bottom-[9px] after:h-[3px] after:rounded-full after:bg-sun',
+                                )}
+                            >
+                                {link.title}
+                                {link.badge > 0 && (
+                                    <span className="ml-1.5 rounded-full bg-primary px-1.5 py-px text-[0.7rem] font-semibold text-primary-foreground figures">
+                                        {link.badge}
+                                        <span className="sr-only">
+                                            {' '}
+                                            unread{' '}
+                                            {link.badge === 1
+                                                ? 'notice'
+                                                : 'notices'}
+                                        </span>
+                                    </span>
+                                )}
+                            </Link>
+                        );
+                    })}
+                </nav>
+                <DropdownMenu>
+                    <DropdownMenuTrigger
+                        className="rounded-full sm:ml-auto"
+                        aria-label={`Account menu for ${auth.user.name}`}
+                    >
+                        <Avatar className="size-8">
+                            <AvatarFallback className="bg-secondary text-xs font-semibold">
+                                {initials(auth.user.name)}
+                            </AvatarFallback>
+                        </Avatar>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="min-w-56">
+                        <UserMenuContent user={auth.user} />
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+        </header>
+    );
+}

@@ -58,11 +58,11 @@ php artisan serve
 
 Demo accounts (password `password` locally, or `DEMO_PASSWORD` if set):
 
-| Role | Email |
-| --- | --- |
-| Administrator | `admin@horizon.test` |
-| Librarian | `librarian@horizon.test` |
-| Member | `member@horizon.test` |
+| Role          | Email                    |
+| ------------- | ------------------------ |
+| Administrator | `admin@horizon.test`     |
+| Librarian     | `librarian@horizon.test` |
+| Member        | `member@horizon.test`    |
 
 People in the demo are fictional. Books are real titles with their published
 details.

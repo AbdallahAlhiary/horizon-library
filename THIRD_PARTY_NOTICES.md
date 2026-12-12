@@ -21,7 +21,7 @@ Packages are installed from Composer and npm, not copied into this repository.
 Checked on 12 December 2026 from the lock files:
 
 - **PHP (production):** 103 packages, all MIT, BSD-2-Clause, BSD-3-Clause or
-  Apache-2.0. Two Nette packages are offered under BSD-3-Clause *or* GPL;
+  Apache-2.0. Two Nette packages are offered under BSD-3-Clause _or_ GPL;
   this project uses them under BSD-3-Clause.
 - **npm (production tree):** mostly MIT, with ISC, Apache-2.0, BSD-3-Clause,
   0BSD and BlueOak-1.0.0. `lightningcss` (MPL-2.0) is a build-time CSS tool

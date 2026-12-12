@@ -6,16 +6,16 @@ database and the deployment configuration.
 
 ## Who can do what
 
-| Action | Member | Librarian | Administrator |
-| --- | --- | --- | --- |
-| Search the catalogue | ✓ | ✓ | ✓ |
-| Place or cancel own holds, renew own loans | ✓ | ✓ (for anyone) | ✓ (for anyone) |
-| Issue and return loans, overrides | | ✓ | ✓ |
-| Record payments | | ✓ | ✓ |
-| Waive fines (with a written reason) | | | ✓ |
-| Catalogue and copies | | ✓ | ✓ |
-| Register, suspend or reset members | | ✓ | ✓ |
-| Create, suspend, reset or change staff | | | ✓ |
+| Action                                     | Member | Librarian      | Administrator  |
+| ------------------------------------------ | ------ | -------------- | -------------- |
+| Search the catalogue                       | ✓      | ✓              | ✓              |
+| Place or cancel own holds, renew own loans | ✓      | ✓ (for anyone) | ✓ (for anyone) |
+| Issue and return loans, overrides          |        | ✓              | ✓              |
+| Record payments                            |        | ✓              | ✓              |
+| Waive fines (with a written reason)        |        |                | ✓              |
+| Catalogue and copies                       |        | ✓              | ✓              |
+| Register, suspend or reset members         |        | ✓              | ✓              |
+| Create, suspend, reset or change staff     |        |                | ✓              |
 
 This is the permission model the services enforce today. Routes use
 `role:staff` and `role:admin` middleware. The services check the
@@ -26,6 +26,7 @@ rights.
 ## Controls in place
 
 **Sign-in**
+
 - No public registration or email password reset; staff create accounts and
   reset passwords at the desk (`AccountService::resetPassword`).
 - Suspended accounts are refused after a correct password, and are signed out
@@ -45,6 +46,7 @@ rights.
   must use them too, because the services do not check strength.
 
 **Browser**
+
 - Content security policy: `default-src 'self'`, scripts and styles only from
   this origin or with a per-request nonce, `object-src 'none'`,
   `frame-ancestors 'none'`, `form-action 'self'`. No `unsafe-inline`.
@@ -57,6 +59,7 @@ rights.
   a client cannot forge its IP for the rate limiter.
 
 **Data**
+
 - All queries use bindings. Search input is reduced to letters and digits
   before it reaches `to_tsquery`.
 - Business rules are enforced in the database too (ADR 0003): copy status
@@ -69,6 +72,7 @@ rights.
   the only input.
 
 **Deployment**
+
 - The image runs as `www-data`, with `APP_DEBUG=false`, `expose_php=Off` and
   logs on stderr.
 - The demo seeder refuses to run in production without `DEMO_PASSWORD`, and

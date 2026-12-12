@@ -1,6 +1,10 @@
 @import 'tailwindcss';
 
 @import 'tw-animate-css';
+@import '@fontsource-variable/public-sans/wght.css';
+@import '@fontsource-variable/public-sans/wght-italic.css';
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -9,9 +13,20 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Public Sans Variable', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-book: 'Newsreader Variable', ui-serif, Georgia, serif;
+
+    --color-sun: var(--sun);
+    --color-overdue: var(--overdue);
+    --color-overdue-soft: var(--overdue-soft);
+    --color-soon: var(--soon);
+    --color-soon-soft: var(--soon-soft);
+    --color-ready: var(--ready);
+    --color-ready-soft: var(--ready-soft);
+    --color-info-soft: var(--info-soft);
+    --color-primary-hover: var(--primary-hover);
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -61,75 +76,103 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/*
+ * Horizon Library tokens. Ink and paper carry the interface; dusk indigo is
+ * the one accent, used for actions and focus. Colour otherwise means state:
+ * overdue, due soon, ready. Books speak in Newsreader, the system in Public Sans.
+ */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --background: #f4f5f7;
+    --foreground: #1a1f2b;
+    --card: #ffffff;
+    --card-foreground: #1a1f2b;
+    --popover: #ffffff;
+    --popover-foreground: #1a1f2b;
+    --primary: #33408f;
+    --primary-hover: #283373;
+    --primary-foreground: #ffffff;
+    --secondary: #e9ebf0;
+    --secondary-foreground: #1a1f2b;
+    --muted: #eceef2;
+    --muted-foreground: #565d6d;
+    --accent: #e8eaf4;
+    --accent-foreground: #1a1f2b;
+    --destructive: #b42318;
+    --destructive-foreground: #ffffff;
+    --border: #dde0e6;
+    --input: #c3c8d3;
+    --ring: #4e5cc0;
+    --radius: 0.375rem;
+
+    --sun: #e3a33b;
+    --overdue: #b42318;
+    --overdue-soft: #fdecea;
+    --soon: #8a5300;
+    --soon-soft: #fcf1dc;
+    --ready: #1d7349;
+    --ready-soft: #e4f3ea;
+    --info-soft: #e8eaf4;
+
+    --chart-1: #33408f;
+    --chart-2: #1d7349;
+    --chart-3: #8a5300;
+    --chart-4: #b42318;
+    --chart-5: #565d6d;
+
+    --sidebar: #eceef2;
+    --sidebar-foreground: #1a1f2b;
+    --sidebar-primary: #33408f;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #dfe2ea;
+    --sidebar-accent-foreground: #1a1f2b;
+    --sidebar-border: #dde0e6;
+    --sidebar-ring: #4e5cc0;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: #111318;
+    --foreground: #e6e8ee;
+    --card: #181b22;
+    --card-foreground: #e6e8ee;
+    --popover: #1c2028;
+    --popover-foreground: #e6e8ee;
+    --primary: #a3adff;
+    --primary-hover: #bcc3ff;
+    --primary-foreground: #111427;
+    --secondary: #232731;
+    --secondary-foreground: #e6e8ee;
+    --muted: #1e222b;
+    --muted-foreground: #a0a7b6;
+    --accent: #252a36;
+    --accent-foreground: #e6e8ee;
+    --destructive: #ff8f85;
+    --destructive-foreground: #2a0d0a;
+    --border: #2b303b;
+    --input: #3c4250;
+    --ring: #8792f2;
+
+    --overdue: #ff9a90;
+    --overdue-soft: #3a1c1a;
+    --soon: #f0c36d;
+    --soon-soft: #33280f;
+    --ready: #79d6a3;
+    --ready-soft: #15301f;
+    --info-soft: #232842;
+
+    --chart-1: #a3adff;
+    --chart-2: #79d6a3;
+    --chart-3: #f0c36d;
+    --chart-4: #ff9a90;
+    --chart-5: #a0a7b6;
+
+    --sidebar: #15171d;
+    --sidebar-foreground: #e6e8ee;
+    --sidebar-primary: #a3adff;
+    --sidebar-primary-foreground: #111427;
+    --sidebar-accent: #232731;
+    --sidebar-accent-foreground: #e6e8ee;
+    --sidebar-border: #262a34;
+    --sidebar-ring: #8792f2;
 }
 
 @layer base {
@@ -137,7 +180,78 @@
         @apply border-border outline-ring/50;
     }
 
+    html,
     body {
         @apply bg-background text-foreground;
     }
+
+    body {
+        font-feature-settings: 'ss01' off;
+        text-rendering: optimizeLegibility;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+
+    ::selection {
+        background: color-mix(in oklab, var(--primary) 22%, transparent);
+    }
+}
+
+@utility font-book {
+    font-family: var(--font-book);
+    font-optical-sizing: auto;
+}
+
+/* Barcodes, card numbers, dates and money line up in columns. */
+@utility figures {
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+@utility code-id {
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: 0.02em;
+}
+
+/* A row that has just changed: a short ink wash that fades out. */
+@keyframes just-changed {
+    from {
+        background-color: color-mix(in oklab, var(--primary) 14%, transparent);
+    }
+    to {
+        background-color: transparent;
+    }
+}
+
+@utility just-changed {
+    animation: just-changed 1.6s ease-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Sign-in shelf: the spines settle onto the shelf once, then stay put. */
+@keyframes spine-settle {
+    from {
+        transform: translateY(18px);
+        opacity: 0;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+.shelf-spine {
+    animation: spine-settle 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }

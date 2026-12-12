@@ -7,6 +7,20 @@
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
         <script nonce="{{ Vite::cspNonce() }}">
             (function() {
+                // Libraries that add <style> elements at runtime (toasts, dialog scroll locks)
+                // get this page's nonce, so the policy can stay free of 'unsafe-inline'.
+                // Markup injected into the page still cannot add styles or scripts.
+                const nonce = document.currentScript.nonce;
+                window.__webpack_nonce__ = nonce;
+                const createElement = document.createElement.bind(document);
+                document.createElement = function (tag, options) {
+                    const element = createElement(tag, options);
+                    if (String(tag).toLowerCase() === 'style') {
+                        element.setAttribute('nonce', nonce);
+                    }
+                    return element;
+                };
+
                 const appearance = '{{ $appearance ?? "system" }}';
 
                 if (appearance === 'system') {
@@ -22,19 +36,18 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style nonce="{{ Vite::cspNonce() }}">
             html {
-                background-color: oklch(1 0 0);
+                background-color: #f4f5f7;
             }
 
             html.dark {
-                background-color: oklch(0.145 0 0);
+                background-color: #111318;
             }
         </style>
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
-        @fonts
+        <meta name="color-scheme" content="light dark">
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])

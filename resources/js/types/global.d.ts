@@ -1,4 +1,6 @@
 import type { Auth } from '@/types/auth';
+import type { CheckinFlash, RuleFlash } from '@/types/library';
+import type { FlashToast } from '@/types/ui';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -12,7 +14,18 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            library: {
+                timezone: string;
+                currency: string;
+                minor_units: number;
+                password_hint: string;
+            };
+            rule: RuleFlash;
             [key: string]: unknown;
+        };
+        flashDataType: {
+            toast?: FlashToast;
+            checkin?: CheckinFlash;
         };
     }
 }

@@ -1,7 +1,18 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    BookPlus,
+    CalendarOff,
+    ClipboardList,
+    Clock3,
+    Library,
+    ListChecks,
+    ScanLine,
+    ScrollText,
+    ShieldCheck,
+    UserPlus,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -13,38 +24,50 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { desk, holdShelf, overdue } from '@/routes';
+import admin from '@/routes/admin';
+import catalogue from '@/routes/catalogue';
+import members from '@/routes/members';
+import titles from '@/routes/titles';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
+const circulation: NavItem[] = [
+    { title: 'Desk', href: desk(), icon: ScanLine },
+    { title: 'Hold shelf', href: holdShelf(), icon: ListChecks },
+    { title: 'Overdue', href: overdue(), icon: Clock3 },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
+const collection: NavItem[] = [
+    { title: 'Catalogue', href: catalogue.index(), icon: Library },
+    { title: 'Add a title', href: titles.create(), icon: BookPlus },
+];
+
+const people: NavItem[] = [
+    { title: 'Members', href: members.index(), icon: Users },
+    { title: 'Register a member', href: members.create(), icon: UserPlus },
+];
+
+const administration: NavItem[] = [
+    { title: 'Staff accounts', href: admin.staff.index(), icon: ShieldCheck },
+    { title: 'Lending rules', href: admin.rules.index(), icon: ClipboardList },
+    { title: 'Closed days', href: admin.closures.index(), icon: CalendarOff },
+    { title: 'Audit log', href: admin.audit(), icon: ScrollText },
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage().props;
+
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar collapsible="icon" variant="inset" aria-label="Main">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={dashboard()} prefetch>
+                            <Link
+                                href={desk()}
+                                prefetch
+                                aria-label="Horizon Library, go to the desk"
+                            >
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>
@@ -52,12 +75,16 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
-                <NavMain items={mainNavItems} />
+            <SidebarContent className="gap-1">
+                <NavMain label="Circulation" items={circulation} />
+                <NavMain label="Collection" items={collection} />
+                <NavMain label="Members" items={people} />
+                {auth.user.role === 'admin' && (
+                    <NavMain label="Administration" items={administration} />
+                )}
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

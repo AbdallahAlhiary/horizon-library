@@ -15,12 +15,12 @@ Browser ── HTTPS ── FrankenPHP (Laravel 13, PHP 8.4) ── PostgreSQL
 
 ## Layers
 
-| Layer | Where | Job |
-| --- | --- | --- |
-| HTTP | `routes/`, `app/Http` | Authenticate, check the role, validate input, call one service, render a page. No business rules. |
-| Domain | `app/Domain` | Every rule about lending, holds, fines, copies and accounts. Each public method is one transaction. |
-| Models | `app/Models` | Eloquent mappings and simple queries. Services write with `forceFill`, so models carry no fillable lists. |
-| Database | `database/migrations` | Tables plus the constraints and triggers that make bad states impossible. |
+| Layer    | Where                 | Job                                                                                                       |
+| -------- | --------------------- | --------------------------------------------------------------------------------------------------------- |
+| HTTP     | `routes/`, `app/Http` | Authenticate, check the role, validate input, call one service, render a page. No business rules.         |
+| Domain   | `app/Domain`          | Every rule about lending, holds, fines, copies and accounts. Each public method is one transaction.       |
+| Models   | `app/Models`          | Eloquent mappings and simple queries. Services write with `forceFill`, so models carry no fillable lists. |
+| Database | `database/migrations` | Tables plus the constraints and triggers that make bad states impossible.                                 |
 
 The services check roles themselves (`App\Domain\Guard`), so a controller that
 forgets its policy still cannot let a member issue a loan.
