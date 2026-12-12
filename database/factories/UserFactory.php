@@ -2,6 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\AccountStatus;
+use App\Enums\Role;
+use App\Models\MemberType;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -33,7 +36,32 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            'role' => Role::Member,
+            'status' => AccountStatus::Active,
+            'card_number' => (string) fake()->unique()->numerify('2026########'),
+            'member_type_id' => fn () => MemberType::query()->where('code', 'adult')->value('id')
+                ?? MemberType::factory()->create()->id,
         ];
+    }
+
+    public function ofType(MemberType $type): static
+    {
+        return $this->state(fn () => ['member_type_id' => $type->id]);
+    }
+
+    public function librarian(): static
+    {
+        return $this->state(fn () => ['role' => Role::Librarian, 'card_number' => null, 'member_type_id' => null]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn () => ['role' => Role::Admin, 'card_number' => null, 'member_type_id' => null]);
+    }
+
+    public function suspended(): static
+    {
+        return $this->state(fn () => ['status' => AccountStatus::Suspended]);
     }
 
     /**
