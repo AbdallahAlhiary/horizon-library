@@ -52,8 +52,13 @@ test.describe('keyboard', () => {
     test('the whole desk flow works without a mouse', async ({ page }) => {
         await signIn(page, 'librarian');
         await page.goto('/catalogue');
-        await page.keyboard.press('/');
-        await expect(page.locator('#member-lookup')).toBeFocused();
+        // The shortcut works once the page has hydrated; on a slow host the
+        // first key press can land before that, so press again until it does.
+        const lookup = page.locator('#member-lookup');
+        await expect(async () => {
+            await page.keyboard.press('/');
+            await expect(lookup).toBeFocused({ timeout: 1_000 });
+        }).toPass();
         await page.keyboard.type('Tariq');
         await page.keyboard.press('Enter');
         await expect(

@@ -8,6 +8,13 @@ export type Role = 'member' | 'librarian' | 'admin';
 /** Every demo account uses the same password outside production. */
 export const PASSWORD = process.env.E2E_PASSWORD ?? 'password';
 
+/** How the sign-in page names each demo account. */
+const DEMO_LABEL: Record<Role, string> = {
+    member: 'Member',
+    librarian: 'Librarian',
+    admin: 'Administrator',
+};
+
 type Cookies = Awaited<ReturnType<BrowserContext['cookies']>>;
 const sessionDir = path.join('test-results', '.sessions');
 
@@ -38,8 +45,21 @@ export async function signIn(page: Page, role: Role, fresh = false) {
         }
     }
     await page.goto('/login');
-    await page.getByLabel('Email address').fill(`${role}@horizon.test`);
-    await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+    if (process.env.E2E_DEMO_BUTTONS) {
+        // Against the hosted demo: use the sign-in page's own "Fill in"
+        // button, so the test never needs to know the shared password.
+        await page
+            .getByRole('button', {
+                name: new RegExp(`^${DEMO_LABEL[role]}\\b`),
+            })
+            .click();
+        await expect(page.getByLabel('Email address')).toHaveValue(
+            `${role}@horizon.test`,
+        );
+    } else {
+        await page.getByLabel('Email address').fill(`${role}@horizon.test`);
+        await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+    }
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page).not.toHaveURL(/\/login/);
     await expect(page.locator('h1').first()).toBeVisible();
