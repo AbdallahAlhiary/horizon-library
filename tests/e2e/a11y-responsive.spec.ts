@@ -47,6 +47,9 @@ for (const [role, paths] of Object.entries(pages) as [
     }
 
     test(`${role} pages fit phone, tablet and laptop`, async ({ page }) => {
+        // Every page at every size in one test: against the hosted demo that
+        // is up to 27 loads, so allow about five seconds for each.
+        test.setTimeout(Math.max(30_000, paths.length * sizes.length * 5_000));
         if (role !== 'guest') await signIn(page, role);
         for (const size of sizes) {
             await page.setViewportSize(size);

@@ -5,12 +5,37 @@ test.describe('keyboard', () => {
     test('the skip link is the first stop and moves focus to the content', async ({
         page,
     }) => {
-        // Runs in all three engines. Desktop Safari itself only tabs to links with
-        // Option-Tab unless "Press Tab to highlight each item" is on; that is a
-        // Safari setting, and the link is the first stop either way.
+        // Runs in all three engines. Desktop Safari only tabs to links with
+        // Option-Tab unless "Press Tab to highlight each item" is on, and some
+        // WebKit builds (Windows) keep that default. So first ask the engine,
+        // on a bare page, whether Tab reaches links at all.
+        const probe = await page.context().newPage();
+        await probe.setContent('<a href="#x">link</a><button>button</button>');
+        await probe.keyboard.press('Tab');
+        const tabReachesLinks = await probe.evaluate(
+            () => document.activeElement?.tagName === 'A',
+        );
+        await probe.close();
+
         await signIn(page, 'member');
-        await page.keyboard.press('Tab');
         const skip = page.getByRole('link', { name: 'Skip to content' });
+        // Wait for the app to render before pressing Tab.
+        await expect(skip).toBeAttached();
+        if (tabReachesLinks) {
+            await page.keyboard.press('Tab');
+        } else {
+            // The link must still be the first thing in the tab order.
+            expect(
+                await page.evaluate(() =>
+                    document
+                        .querySelector(
+                            'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
+                        )
+                        ?.textContent?.trim(),
+                ),
+            ).toBe('Skip to content');
+            await skip.focus();
+        }
         await expect(skip).toBeFocused();
         await expect(skip).toBeInViewport();
         await page.keyboard.press('Enter');
