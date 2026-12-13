@@ -7,6 +7,8 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\DemoLibrarySeeder;
 use Illuminate\Console\Command;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Console\Migrations\FreshCommand;
+use Illuminate\Database\Console\WipeCommand;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -67,22 +69,60 @@ class PrepareDemo extends Command
             ? 'Resetting the demo database: DEMO_RESET_TOKEN changed.'
             : 'Resetting the demo database.');
         $owner->disconnect();
-        $this->call('migrate:fresh', ['--database' => 'pgsql_migrations', '--force' => true]);
+        $this->wipe();
         $this->seed();
 
         return self::SUCCESS;
     }
 
+    /**
+     * Production blocks migrate:fresh and db:wipe (AppServiceProvider), so no
+     * one can empty a real database by mistake. This is the one place allowed
+     * to, and only after the checks above proved this is the demo database.
+     */
+    private function wipe(): void
+    {
+        $was = [FreshCommand::class => self::prohibited(FreshCommand::class), WipeCommand::class => self::prohibited(WipeCommand::class)];
+        FreshCommand::prohibit(false);
+        WipeCommand::prohibit(false);
+        try {
+            $this->callOrFail('migrate:fresh', ['--database' => 'pgsql_migrations', '--force' => true]);
+        } finally {
+            FreshCommand::prohibit($was[FreshCommand::class]);
+            WipeCommand::prohibit($was[WipeCommand::class]);
+        }
+    }
+
+    /** @param  class-string  $command */
+    private static function prohibited(string $command): bool
+    {
+        // Laravel keeps the flag in a protected static property with no getter.
+        return (bool) (new \ReflectionProperty($command, 'prohibitedFromRunning'))->getValue();
+    }
+
     private function seed(): void
     {
         // The demo seeder marks the database as a demo one (see DemoLibrarySeeder).
-        $this->call('db:seed', ['--force' => true]);
+        $this->callOrFail('db:seed', ['--force' => true]);
 
         // Remember the reset token, so the same value does not reset it again.
         $tokenTask = $this->resetTokenTask();
         if ($tokenTask !== null) {
             DB::connection('pgsql_migrations')->table('maintenance_runs')
                 ->insert(['task' => $tokenTask, 'last_run_at' => now()]);
+        }
+    }
+
+    /**
+     * Run another command and stop with an error if it did not succeed, so a
+     * half-finished reset fails the start instead of passing unnoticed.
+     *
+     * @param  array<string, mixed>  $arguments
+     */
+    private function callOrFail(string $command, array $arguments): void
+    {
+        if ($this->call($command, $arguments) !== self::SUCCESS) {
+            throw new \RuntimeException("demo:prepare stopped: {$command} did not succeed.");
         }
     }
 

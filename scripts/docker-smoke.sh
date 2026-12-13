@@ -221,6 +221,21 @@ wait_healthy
 [ "$(psql_as horizon_owner owner-secret "SELECT count(*) FROM loans")" = "$loans_before" ] || fail "a new container changed the data"
 ok "a new container on a fresh demo leaves it alone"
 docker rm -f "$APP" >/dev/null
+
+# The reset switch, in production mode where migrate:fresh is normally blocked.
+psql_as horizon_owner owner-secret "UPDATE titles SET title = 'Smoke marker' WHERE id = 1" >/dev/null
+start_app -e DEMO_RESET_TOKEN=smoke-1
+wait_healthy
+docker logs "$APP" 2>&1 | grep -q "DEMO_RESET_TOKEN changed" || fail "no reset message for a new DEMO_RESET_TOKEN"
+[ "$(psql_as horizon_owner owner-secret "SELECT count(*) FROM titles WHERE title = 'Smoke marker'")" = "0" ] || fail "a new DEMO_RESET_TOKEN did not rebuild the demo"
+ok "a new DEMO_RESET_TOKEN rebuilds the demo"
+psql_as horizon_owner owner-secret "UPDATE titles SET title = 'Smoke marker' WHERE id = 1" >/dev/null
+docker restart -t 20 "$APP" >/dev/null
+wait_healthy
+[ "$(psql_as horizon_owner owner-secret "SELECT count(*) FROM titles WHERE title = 'Smoke marker'")" = "1" ] || fail "the same DEMO_RESET_TOKEN reset the demo again"
+ok "the same DEMO_RESET_TOKEN does not reset it again"
+docker rm -f "$APP" >/dev/null
+loans_before=$(psql_as horizon_owner owner-secret "SELECT count(*) FROM loans")
 psql_as horizon_owner owner-secret "DELETE FROM maintenance_runs WHERE task = 'demo.seeded'" >/dev/null
 timeout 120 docker run --name "$APP-x" --network "$NET" "${app_env[@]}" "$IMAGE" >"$JAR/out" 2>&1 && fail "started on a database the demo seeder did not mark"
 grep -q "Refusing to touch it" "$JAR/out" || fail "no clear refusal"

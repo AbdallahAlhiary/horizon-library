@@ -91,6 +91,34 @@ class DemoPrepareTest extends TestCase
         $this->assertTrue(User::query()->where('email', 'visitor@example.com')->exists(), 'the same token does not reset again');
     }
 
+    public function test_resets_work_where_destructive_commands_are_blocked_as_in_production(): void
+    {
+        config(['library.demo_mode' => true, 'library.demo_reset_hours' => 24, 'library.demo_reset_token' => '']);
+        $this->artisan('demo:prepare')->assertSuccessful();
+        DB::prohibitDestructiveCommands(true);
+
+        try {
+            // A new reset token...
+            User::factory()->create(['email' => 'visitor@example.com']);
+            config(['library.demo_reset_token' => 'reset-1']);
+            $this->artisan('demo:prepare')->assertSuccessful();
+            $this->assertFalse(User::query()->where('email', 'visitor@example.com')->exists(), 'the token reset ran');
+
+            // ...and a stale demo.
+            User::factory()->create(['email' => 'visitor@example.com']);
+            DB::table('maintenance_runs')->where('task', DemoLibrarySeeder::MARKER)->update(['last_run_at' => now()->subHours(25)]);
+            $this->artisan('demo:prepare')->assertSuccessful();
+            $this->assertFalse(User::query()->where('email', 'visitor@example.com')->exists(), 'the stale reset ran');
+            $this->assertTrue(User::query()->where('email', 'member@horizon.test')->exists());
+
+            // The block is back in place afterwards.
+            $this->artisan('migrate:fresh', ['--force' => true])->assertFailed();
+            $this->assertTrue(User::query()->where('email', 'member@horizon.test')->exists());
+        } finally {
+            DB::prohibitDestructiveCommands(false);
+        }
+    }
+
     public function test_a_reset_token_never_touches_a_database_the_demo_did_not_create(): void
     {
         config(['library.demo_mode' => true, 'library.demo_reset_token' => 'reset-1']);
