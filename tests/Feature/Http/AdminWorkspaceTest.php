@@ -110,5 +110,11 @@ class AdminWorkspaceTest extends TestCase
                 ->where('events.data.0.subject', 'Dune to Huda Azar')
                 ->where('events.data.0.details.member', 'Huda Azar')
                 ->missing('events.data.0.details.member_id'));
+
+        $this->giveBack($title);
+        $this->actingAs($this->admin)->get(route('admin.audit', ['area' => 'loan']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('events.data.0.action', 'loan.returned')
+                ->where('events.data.0.subject', 'Dune from Huda Azar'));
     }
 }

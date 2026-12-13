@@ -19,7 +19,10 @@ use Illuminate\Support\Collection;
 final class AuditNames
 {
     /** @var array<string, array<int, string>> */
-    private array $names = ['users' => [], 'titles' => [], 'copies' => [], 'loans' => [], 'holds' => [], 'fines' => []];
+    private array $names = ['users' => [], 'titles' => [], 'copies' => [], 'holds' => [], 'fines' => []];
+
+    /** @var array<int, array{string, string}> book title and member name for each loan */
+    private array $loans = [];
 
     /** @param  Collection<int, AuditEvent>  $events */
     public function __construct(Collection $events)
@@ -40,8 +43,8 @@ final class AuditNames
         $this->names['titles'] = Title::query()->whereIn('id', $ids['titles'])->pluck('title', 'id')->all();
         $this->names['copies'] = Copy::query()->whereIn('id', $ids['copies'])->with('title')->get()
             ->mapWithKeys(fn (Copy $c) => [$c->id => "{$c->barcode} ({$c->title->title})"])->all();
-        $this->names['loans'] = Loan::query()->whereIn('id', $ids['loans'])->with(['copy.title', 'member'])->get()
-            ->mapWithKeys(fn (Loan $l) => [$l->id => "{$l->copy->title->title} to {$l->member->name}"])->all();
+        $this->loans = Loan::query()->whereIn('id', $ids['loans'])->with(['copy.title', 'member'])->get()
+            ->mapWithKeys(fn (Loan $l) => [$l->id => [$l->copy->title->title, $l->member->name]])->all();
         $this->names['holds'] = Hold::query()->whereIn('id', $ids['holds'])->with(['title', 'member'])->get()
             ->mapWithKeys(fn (Hold $h) => [$h->id => "{$h->title->title} for {$h->member->name}"])->all();
         $this->names['fines'] = Fine::query()->whereIn('id', $ids['fines'])->with(['loan.copy.title', 'member'])->get()
@@ -63,7 +66,26 @@ final class AuditNames
         return [
             ...Present::audit($event),
             'details' => $details,
-            'subject' => $event->subject_id !== null ? ($this->names[$event->subject_type][$event->subject_id] ?? null) : null,
+            'subject' => $this->subject($event),
         ];
+    }
+
+    private function subject(AuditEvent $event): ?string
+    {
+        if ($event->subject_id === null) {
+            return null;
+        }
+        if ($event->subject_type !== 'loans') {
+            return $this->names[$event->subject_type][$event->subject_id] ?? null;
+        }
+        if (! isset($this->loans[$event->subject_id])) {
+            return null;
+        }
+
+        // A loan reads "Dune to Huda" when it is lent and "Dune from Huda"
+        // when it comes back.
+        [$book, $member] = $this->loans[$event->subject_id];
+
+        return $book.($event->action === 'loan.returned' ? ' from ' : ' to ').$member;
     }
 }
