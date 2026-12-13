@@ -22,9 +22,10 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
-# The Wayfinder Vite plugin reads the route list, so the app must boot during the build.
-RUN cp .env.example .env && php artisan key:generate \
-    && composer dump-autoload --optimize \
+# The Wayfinder Vite plugin reads the route list, so the app must boot during the
+# build; the autoloader has to exist before artisan runs.
+RUN composer dump-autoload --optimize \
+    && cp .env.example .env && php artisan key:generate \
     && npm run build \
     && rm -rf node_modules .env \
     && composer install --no-dev --no-scripts --optimize-autoloader --no-interaction --no-progress \

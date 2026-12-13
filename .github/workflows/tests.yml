@@ -182,11 +182,18 @@ jobs:
           psql -h 127.0.0.1 -U horizon -d horizon_test -v ON_ERROR_STOP=1
           -c "CREATE ROLE horizon_test_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD 'horizon_test_app'"
 
+      # Sessions and the cache live in the database, so the schema must exist
+      # before the server answers; e2e.sh reseeds it again for each browser.
+      - name: Migrate as the owner and seed as the app role
+        run: |
+          php artisan migrate --database=pgsql_migrations --force
+          php artisan db:seed --force
+
       - name: Browser tests in Chromium, Firefox and WebKit
         run: |
           php artisan serve --port=8000 > /tmp/serve.log 2>&1 &
           for i in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:8000/login && break; sleep 1; done
-          curl -sf -o /dev/null http://127.0.0.1:8000/login || (cat /tmp/serve.log; exit 1)
+          curl -sf -o /dev/null http://127.0.0.1:8000/login || (cat /tmp/serve.log; tail -n 80 storage/logs/laravel.log; exit 1)
           scripts/e2e.sh
 
       - name: Failure screenshots
