@@ -226,7 +226,9 @@ docker rm -f "$APP" >/dev/null
 psql_as horizon_owner owner-secret "UPDATE titles SET title = 'Smoke marker' WHERE id = 1" >/dev/null
 start_app -e DEMO_RESET_TOKEN=smoke-1
 wait_healthy
-docker logs "$APP" 2>&1 | grep -q "DEMO_RESET_TOKEN changed" || fail "no reset message for a new DEMO_RESET_TOKEN"
+# Not a pipe into grep -q: with pipefail, docker logs can fail on the closed pipe.
+docker logs "$APP" >"$JAR/reset-log" 2>&1
+grep -q "DEMO_RESET_TOKEN changed" "$JAR/reset-log" || fail "no reset message for a new DEMO_RESET_TOKEN"
 [ "$(psql_as horizon_owner owner-secret "SELECT count(*) FROM titles WHERE title = 'Smoke marker'")" = "0" ] || fail "a new DEMO_RESET_TOKEN did not rebuild the demo"
 ok "a new DEMO_RESET_TOKEN rebuilds the demo"
 psql_as horizon_owner owner-secret "UPDATE titles SET title = 'Smoke marker' WHERE id = 1" >/dev/null
