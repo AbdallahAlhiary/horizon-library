@@ -1,4 +1,4 @@
-import { Link, router, useForm, usePage } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import { ActionDialog } from '@/components/library/action-dialog';
 import { BookCover } from '@/components/library/book-cover';
@@ -148,7 +148,15 @@ export function LoansTable({
     highlight?: number[];
 }) {
     const [busy, setBusy] = useState<number | null>(null);
-    const { errors } = usePage().props as { errors: Record<string, string> };
+    // Only refusals from this table's own renew and return buttons belong
+    // here; a refused lend is already shown next to the scan field.
+    const [refusal, setRefusal] = useState<string | undefined>();
+    const options = {
+        preserveScroll: true,
+        onStart: () => setRefusal(undefined),
+        onError: (errors: Record<string, string>) => setRefusal(errors.rule),
+        onFinish: () => setBusy(null),
+    };
 
     if (rows.length === 0) {
         return (
@@ -162,26 +170,18 @@ export function LoansTable({
 
     const renew = (loan: Loan) => {
         setBusy(loan.id);
-        router.post(
-            loans.renew.url(loan.id),
-            {},
-            { preserveScroll: true, onFinish: () => setBusy(null) },
-        );
+        router.post(loans.renew.url(loan.id), {}, options);
     };
 
     const giveBack = (loan: Loan) => {
         setBusy(loan.id);
-        router.post(
-            desk.checkin.url(),
-            { barcode: loan.barcode },
-            { preserveScroll: true, onFinish: () => setBusy(null) },
-        );
+        router.post(desk.checkin.url(), { barcode: loan.barcode }, options);
     };
 
     return (
         <>
             <RuleNotice
-                message={busy === null ? errors.rule : undefined}
+                message={busy === null ? refusal : undefined}
                 className="mb-3"
             />
             <Table caption="Items on loan">
