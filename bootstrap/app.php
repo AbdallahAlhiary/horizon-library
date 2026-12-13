@@ -28,8 +28,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias(['role' => RequireRole::class]);
 
+        // Global, so error pages for unknown addresses get the same headers.
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->web(append: [
-            SecurityHeaders::class,
             EnsureAccountIsActive::class,
             ProtectDemoAccounts::class,
             HandleAppearance::class,

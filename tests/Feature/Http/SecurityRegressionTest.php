@@ -29,6 +29,21 @@ class SecurityRegressionTest extends TestCase
         $this->assertStringContainsString("form-action 'self'", $csp);
     }
 
+    public function test_error_pages_for_unknown_addresses_carry_the_same_headers(): void
+    {
+        config(['app.debug' => false]);
+        $response = $this->get('/no-such-page')->assertNotFound();
+
+        $csp = (string) $response->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
+        $this->assertStringNotContainsString('unsafe-inline', $csp);
+        $this->assertSame('DENY', $response->headers->get('X-Frame-Options'));
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+        // The page's own scripts carry the policy's nonce, so it still works.
+        preg_match("/'nonce-([^']+)'/", $csp, $nonce);
+        $this->assertStringContainsString('nonce="'.$nonce[1].'"', (string) $response->getContent());
+    }
+
     public function test_the_shared_user_carries_no_secrets(): void
     {
         $this->actingAs($this->member())->get(route('portal'))
