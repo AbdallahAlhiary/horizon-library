@@ -449,14 +449,33 @@ function SettleDialog({
     );
 }
 
+/** Late fees building up on items still out: charged as a fine on return. */
+export function accruingOn(loans: Loan[]): number {
+    return loans.reduce((sum, loan) => sum + (loan.accruing_minor ?? 0), 0);
+}
+
+function AccruingNote({
+    amountMinor,
+    mode,
+}: {
+    amountMinor: number;
+    mode: 'staff' | 'member';
+}) {
+    return mode === 'member'
+        ? `Late fees so far on your overdue items: ${money(amountMinor)}. They are charged when the items come back, up to the cap per item.`
+        : `Late fees so far on overdue items: ${money(amountMinor)}. They are charged when the items are returned.`;
+}
+
 export function FinesList({
     fines: rows,
     mode,
     isAdmin = false,
+    accruingMinor = 0,
 }: {
     fines: Fine[];
     mode: 'staff' | 'member';
     isAdmin?: boolean;
+    accruingMinor?: number;
 }) {
     const [settling, setSettling] = useState<{
         fine: Fine;
@@ -464,6 +483,14 @@ export function FinesList({
     } | null>(null);
 
     if (rows.length === 0) {
+        if (accruingMinor > 0) {
+            return (
+                <EmptyState title="No fines charged yet">
+                    <AccruingNote amountMinor={accruingMinor} mode={mode} />
+                </EmptyState>
+            );
+        }
+
         return (
             <EmptyState title="No fines">
                 {mode === 'member'
@@ -559,6 +586,11 @@ export function FinesList({
                     </li>
                 ))}
             </ul>
+            {accruingMinor > 0 && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                    <AccruingNote amountMinor={accruingMinor} mode={mode} />
+                </p>
+            )}
             {settling && (
                 <SettleDialog
                     fine={settling.fine}

@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { BookCover } from '@/components/library/book-cover';
 import {
+    accruingOn,
     FinesList,
     HoldsList,
     LoansTable,
@@ -199,7 +200,11 @@ export default function Portal({
                             )}
                         </Section>
                         <Section title="Fines" id="fines">
-                            <FinesList fines={fines} mode="member" />
+                            <FinesList
+                                fines={fines}
+                                mode="member"
+                                accruingMinor={accruingOn(loans)}
+                            />
                         </Section>
                         {history.length > 0 && (
                             <Section title="Recently returned" id="history">

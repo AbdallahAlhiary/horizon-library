@@ -2,6 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { ChevronLeft } from 'lucide-react';
 import { AccountActions } from '@/components/library/account-actions';
 import {
+    accruingOn,
     FinesList,
     HoldsList,
     LoansTable,
@@ -104,6 +105,7 @@ export default function MemberShow({
                                 fines={member.fines}
                                 mode="staff"
                                 isAdmin={auth.user.role === 'admin'}
+                                accruingMinor={accruingOn(member.loans)}
                             />
                         </Section>
                         <Section title="Recently returned" id="history">

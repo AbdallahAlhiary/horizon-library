@@ -3,6 +3,7 @@ import { ArrowDownToLine, ArrowUpFromLine, CornerDownLeft } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Field, Textarea } from '@/components/library/field';
 import {
+    accruingOn,
     FinesList,
     HoldsList,
     LoansTable,
@@ -416,6 +417,7 @@ function MemberPanel({
                         )}
                         mode="staff"
                         isAdmin={auth.user.role === 'admin'}
+                        accruingMinor={accruingOn(member.loans)}
                     />
                 </Section>
             )}
