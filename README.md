@@ -6,6 +6,12 @@ reserve; librarians run the desk; administrators manage staff and rules.
 
 Built with Laravel 13, PostgreSQL, and React with TypeScript through Inertia.
 
+**Live demo: [horizon-library.onrender.com](https://horizon-library.onrender.com)**.
+The sign-in page lists a member, a librarian and an administrator account,
+with a button that fills each one in. The people and loans are fictional and
+the data is rebuilt at least once a day. It runs on free hosting, so the first
+visit after a quiet spell waits about a minute while the service wakes.
+
 ![The circulation desk with a member open](docs/screenshots/desk.png)
 
 ## Screens
@@ -111,12 +117,12 @@ finds it more than an hour stale, so a host that sleeps still catches up.
 ## Tests and checks
 
 ```bash
-php artisan test              # 180 unit, feature and concurrency tests (PostgreSQL)
+php artisan test              # 188 unit, feature and concurrency tests (PostgreSQL)
 vendor/bin/phpstan analyse    # static analysis, level 7
 vendor/bin/pint --test        # PHP style
 npm run check && npm run types:check
 scripts/e2e.sh                # 28 browser tests each in Chromium, Firefox and WebKit
-scripts/docker-smoke.sh       # 25 checks against the built container image
+scripts/docker-smoke.sh       # 27 checks against the built container image
 ```
 
 The tests run on PostgreSQL as a least-privilege role, the same way the app
@@ -130,7 +136,8 @@ build. Details in [docs/testing.md](docs/testing.md).
 One Docker service (FrankenPHP) and a PostgreSQL database. On start the
 container validates its environment, migrates as the schema owner, and
 prepares the demo when demo mode is on; it refuses to start rather than reset
-data it did not create. The intended free hosting is Render plus Neon;
+data it did not create. The live demo runs on a Render free web service with a
+Neon free PostgreSQL database, both in Frankfurt;
 [docs/deployment.md](docs/deployment.md) covers the variables, database roles,
 free-tier limits, first deployment and rollback.
 

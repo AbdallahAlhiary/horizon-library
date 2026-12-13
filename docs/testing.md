@@ -3,7 +3,7 @@
 Every check below runs in GitHub Actions on each push to `main` and on pull
 requests (`.github/workflows/tests.yml`), on PHP 8.4 and PostgreSQL 18.
 
-## Backend: 180 tests
+## Backend: 188 tests
 
 ```sh
 php artisan test
@@ -76,8 +76,9 @@ docker build -t horizon-library:local .
 scripts/docker-smoke.sh horizon-library:local
 ```
 
-25 checks against the real image and PostgreSQL 18 with separate roles:
+27 checks against the real image and PostgreSQL 18 with separate roles:
 refused unsafe start-ups, migrations as the owner, demo seeding, the app role's
 limits, security headers, assets and fonts, sign-in, Inertia navigation, CSRF,
 restart with data and sessions kept, a database outage and recovery, shutdown
-on SIGTERM, and start-ups that must not reset data.
+on SIGTERM, start-ups that must not reset data, and the DEMO_RESET_TOKEN
+reset in production mode.

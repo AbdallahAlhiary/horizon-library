@@ -1,6 +1,6 @@
-# Render Blueprint for the public demo. Not applied automatically: review it,
-# then create the service from the Render dashboard (Blueprints > New) or by
-# hand with the same settings. See docs/deployment.md.
+# Render Blueprint for the public demo, created from the Render dashboard
+# (Blueprints > New). Secrets are marked sync: false and are typed into the
+# dashboard, never committed. See docs/deployment.md.
 #
 # Free instance hours (750 a month) are shared by every free service in the
 # workspace. This service sleeps after 15 minutes without traffic and must not
@@ -71,4 +71,8 @@ services:
           - key: DEMO_SHOW_ACCOUNTS
             value: 'true'
           - key: DEMO_PASSWORD
+            sync: false
+          # Change to a value it has not had before (such as the date and time)
+          # to rebuild the demo once on the next start. See docs/demo.md.
+          - key: DEMO_RESET_TOKEN
             sync: false
