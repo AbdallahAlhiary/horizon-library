@@ -40,8 +40,12 @@ psql_as() { # role password sql
     docker exec -e PGPASSWORD="$2" "$DB" psql -v ON_ERROR_STOP=1 -qtAX -h 127.0.0.1 -U "$1" -d horizon -c "$3"
 }
 
-APP_KEY="base64:$(head -c 32 /dev/urandom | base64)"
+# A bare base64 key, as Render generates it; the app adds Laravel's prefix.
+APP_KEY="$(head -c 32 /dev/urandom | base64)"
 app_env=(
+    # Run as locked down as a strict host does: no capabilities at all and no
+    # privilege gain on exec. (Render refused a binary with a file capability.)
+    --cap-drop=ALL --security-opt=no-new-privileges
     -e APP_KEY="$APP_KEY"
     -e APP_URL="https://library.example"
     -e SESSION_SECURE_COOKIE=true

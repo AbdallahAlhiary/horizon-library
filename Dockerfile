@@ -4,6 +4,11 @@
 
 FROM dunglas/frankenphp:1-php8.4-bookworm AS base
 RUN install-php-extensions pdo_pgsql pcntl intl zip opcache
+# The image gives the binary a file capability to bind ports below 1024. This
+# app listens on $PORT (8080 or the host's choice), and hosts that drop all
+# capabilities refuse to run a binary that carries one ("Operation not
+# permitted"), so remove it.
+RUN setcap -r /usr/local/bin/frankenphp
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY docker/php.ini "$PHP_INI_DIR/conf.d/zz-horizon.ini"
 
