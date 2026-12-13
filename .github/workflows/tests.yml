@@ -33,15 +33,17 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
-    # Tests run as a separate least-privilege role (horizon_test_app, see
-    # phpunit.xml); migrations run as the owner, as in production.
+    # Tests and the app run as a separate least-privilege role
+    # (horizon_test_app); migrations run as the owner, as in production. The
+    # role is set here because a real environment variable takes precedence
+    # over phpunit.xml in Laravel.
     env:
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
       DB_DATABASE: horizon_test
-      DB_USERNAME: horizon
-      DB_PASSWORD: horizon
+      DB_USERNAME: horizon_test_app
+      DB_PASSWORD: horizon_test_app
       DB_MIGRATION_USERNAME: horizon
       DB_MIGRATION_PASSWORD: horizon
 
@@ -91,13 +93,17 @@ jobs:
           composer audit --no-interaction
           npm audit --audit-level=moderate
 
+      - name: Create the app's least-privilege database role
+        env:
+          PGPASSWORD: horizon
+        run: >-
+          psql -h 127.0.0.1 -U horizon -d horizon_test -v ON_ERROR_STOP=1
+          -c "CREATE ROLE horizon_test_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD 'horizon_test_app'"
+
       - name: Tests (unit, feature and concurrency, on PostgreSQL as the app role)
         run: php artisan test
 
       - name: Migrations apply, roll back and re-apply; the app role can seed
-        env:
-          DB_USERNAME: horizon_test_app
-          DB_PASSWORD: horizon_test_app
         run: |
           php artisan migrate:fresh --database=pgsql_migrations --force
           php artisan migrate:rollback --database=pgsql_migrations --force
@@ -131,8 +137,8 @@ jobs:
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
       DB_DATABASE: horizon_test
-      DB_USERNAME: horizon
-      DB_PASSWORD: horizon
+      DB_USERNAME: horizon_test_app
+      DB_PASSWORD: horizon_test_app
       DB_MIGRATION_USERNAME: horizon
       DB_MIGRATION_PASSWORD: horizon
       PHP_CLI_SERVER_WORKERS: 4
@@ -168,6 +174,13 @@ jobs:
           cp .env.example .env
           php artisan key:generate
           npm run build
+
+      - name: Create the app's least-privilege database role
+        env:
+          PGPASSWORD: horizon
+        run: >-
+          psql -h 127.0.0.1 -U horizon -d horizon_test -v ON_ERROR_STOP=1
+          -c "CREATE ROLE horizon_test_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD 'horizon_test_app'"
 
       - name: Browser tests in Chromium, Firefox and WebKit
         run: |
