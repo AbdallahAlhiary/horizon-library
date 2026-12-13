@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\AppKey;
+
 return [
 
     /*
@@ -97,7 +99,7 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
-    'key' => env('APP_KEY'),
+    'key' => AppKey::normalise(env('APP_KEY')),
 
     'previous_keys' => [
         ...array_filter(

@@ -23,10 +23,10 @@ services:
             value: production
           - key: APP_DEBUG
             value: 'false'
-          # base64:... from `php artisan key:generate --show` (Render's generated
-          # values are not in Laravel's key format).
+          # Render generates 32 random bytes in base64; the app adds Laravel's
+          # base64: prefix (App\Support\AppKey). Regenerating it signs everyone out.
           - key: APP_KEY
-            sync: false
+            generateValue: true
           - key: APP_URL
             sync: false
           - key: LOG_CHANNEL
