@@ -31,6 +31,32 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
     }
 
+    public function test_a_page_the_previous_visitor_asked_for_is_only_used_if_this_role_may_open_it()
+    {
+        $member = User::factory()->create();
+        $librarian = User::factory()->librarian()->create();
+
+        // An administrator page remembered from before: a member starts at home.
+        $this->withSession(['url.intended' => url('/admin/audit')])
+            ->post(route('login.store'), ['email' => $member->email, 'password' => 'password'])
+            ->assertRedirect(route('dashboard'));
+        $this->post(route('logout'));
+
+        // A page the librarian may open is kept.
+        $this->withSession(['url.intended' => url('/hold-shelf')])
+            ->post(route('login.store'), ['email' => $librarian->email, 'password' => 'password'])
+            ->assertRedirect(url('/hold-shelf'));
+        $this->post(route('logout'));
+
+        // Another site, or an address that is not a page, is never used.
+        foreach (['https://elsewhere.example/hold-shelf', url('/no-such-page')] as $intended) {
+            $this->withSession(['url.intended' => $intended])
+                ->post(route('login.store'), ['email' => $librarian->email, 'password' => 'password'])
+                ->assertRedirect(route('dashboard'));
+            $this->post(route('logout'));
+        }
+    }
+
     public function test_users_with_two_factor_enabled_are_redirected_to_two_factor_challenge()
     {
         $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());

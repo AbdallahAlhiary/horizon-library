@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Enums\Role;
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,17 +16,18 @@ class RequireRole
 {
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        $user = $request->user();
-
-        $allowed = match ($role) {
-            'staff' => $user?->isStaff(),
-            'admin' => $user?->role === Role::Admin,
-            'member' => $user?->isMember(),
-            default => false,
-        };
-
-        abort_unless($allowed, 403);
+        abort_unless(self::allows($request->user(), $role), 403);
 
         return $next($request);
+    }
+
+    public static function allows(?User $user, string $role): bool
+    {
+        return match ($role) {
+            'staff' => $user?->isStaff() ?? false,
+            'admin' => $user?->role === Role::Admin,
+            'member' => $user?->isMember() ?? false,
+            default => false,
+        };
     }
 }

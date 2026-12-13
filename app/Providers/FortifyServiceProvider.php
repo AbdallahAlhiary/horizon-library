@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domain\Demo\DemoAccounts;
 use App\Enums\AccountStatus;
+use App\Http\Responses\SignedInResponse;
 use App\Models\Title;
 use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
@@ -15,13 +16,16 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\LoginResponse;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->singleton(LoginResponse::class, SignedInResponse::class);
+        $this->app->singleton(TwoFactorLoginResponse::class, SignedInResponse::class);
     }
 
     public function boot(): void
