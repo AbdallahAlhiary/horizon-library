@@ -129,7 +129,12 @@ The tests run on PostgreSQL as a least-privilege role, the same way the app
 runs in production; the concurrency tests fork processes and need `pcntl`.
 GitHub Actions runs all of it on PHP 8.4 and PostgreSQL 18, plus dependency
 audits, a migrate, roll back and re-migrate check, and the production image
-build. Details in [docs/testing.md](docs/testing.md).
+build. The browser tests also run against the live demo (all 28 pass there in
+Chromium and WebKit), and every role's workflows were checked by hand on it:
+lending, renewals, returns with capped fines, the holds queue and hold shelf,
+borrowing limits, payments, admin-only waivers, the audit log, role
+boundaries and simultaneous checkouts of one copy. Details in
+[docs/testing.md](docs/testing.md).
 
 ## Deployment
 

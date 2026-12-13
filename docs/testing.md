@@ -61,13 +61,29 @@ accessibility scans in light and dark themes, layouts at phone, tablet and
 laptop widths, and the content security policy (any violation or console error
 fails the test).
 
-All 28 run in all three engines; none are skipped. The skip-link test was
-skipped in WebKit during development on the assumption that WebKit does not
-tab to links. Playwright's WebKit does: the skip link is the first Tab stop, as
-in Chromium and Firefox, and the test now runs there. Desktop Safari itself
-only tabs to links with Option-Tab unless "Press Tab to highlight each item" is
-turned on; that is a browser setting, and the link is still the first stop for
-those users.
+All 28 run in all three engines; none are skipped. Desktop Safari only tabs
+to links with Option-Tab unless "Press Tab to highlight each item" is turned
+on, and WebKit builds differ: Playwright's Linux WebKit tabs to links, its
+Windows build keeps Safari's default. The skip-link test first asks the engine
+on a bare page whether Tab reaches links. Where it does, the test presses Tab
+and expects the skip link; where it does not, it checks that the skip link is
+first in the tab order, focuses it, and checks that Enter moves to the content.
+
+### Against the hosted demo
+
+The same suite runs against a deployed copy, signing in with the sign-in
+page's demo buttons so it never needs the shared password:
+
+```sh
+E2E_BASE_URL=https://horizon-library.onrender.com E2E_DEMO_BUTTONS=1 \
+  npx playwright test --project=chromium
+```
+
+It lends, returns and records payments, so reset the demo afterwards (see
+[the demo policy](demo.md)). On the live demo in December 2026 all 28 passed in
+Chromium and WebKit. Firefox could not be launched on the Windows machine
+used for those runs and is covered by CI. The layout tests load every page at
+three widths in one test, so their time budget grows with the number of pages.
 
 ## The production image
 
