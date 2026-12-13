@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\DB;
  * - Demo mode off: does nothing.
  * - Empty database: seeds the demo library.
  * - Demo database older than DEMO_RESET_HOURS: rebuilds it from scratch.
+ * - Demo database, and DEMO_RESET_TOKEN set to a value it has not seen yet:
+ *   rebuilds it once. Changing the value on the host (and restarting) is how
+ *   an operator resets the demo without a shell.
  * - Any other database: refuses and fails, so a misconfigured deployment
  *   stops instead of touching real data.
  *
@@ -52,13 +55,17 @@ class PrepareDemo extends Command
         }
 
         $hours = max(1, (int) config('library.demo_reset_hours'));
-        if (! $this->option('now') && $seededAt->addHours($hours)->isFuture()) {
+        $tokenTask = $this->resetTokenTask();
+        $newToken = $tokenTask !== null && ! $owner->table('maintenance_runs')->where('task', $tokenTask)->exists();
+        if (! $this->option('now') && ! $newToken && $seededAt->addHours($hours)->isFuture()) {
             $this->info("Demo data is from {$seededAt->toDateTimeString()} UTC; next reset after {$hours} hours.");
 
             return self::SUCCESS;
         }
 
-        $this->info('Resetting the demo database.');
+        $this->info($newToken && $seededAt->addHours($hours)->isFuture()
+            ? 'Resetting the demo database: DEMO_RESET_TOKEN changed.'
+            : 'Resetting the demo database.');
         $owner->disconnect();
         $this->call('migrate:fresh', ['--database' => 'pgsql_migrations', '--force' => true]);
         $this->seed();
@@ -70,6 +77,21 @@ class PrepareDemo extends Command
     {
         // The demo seeder marks the database as a demo one (see DemoLibrarySeeder).
         $this->call('db:seed', ['--force' => true]);
+
+        // Remember the reset token, so the same value does not reset it again.
+        $tokenTask = $this->resetTokenTask();
+        if ($tokenTask !== null) {
+            DB::connection('pgsql_migrations')->table('maintenance_runs')
+                ->insert(['task' => $tokenTask, 'last_run_at' => now()]);
+        }
+    }
+
+    /** The marker row for the current DEMO_RESET_TOKEN, or null when none is set. */
+    private function resetTokenTask(): ?string
+    {
+        $token = (string) config('library.demo_reset_token');
+
+        return $token === '' ? null : 'demo.reset:'.substr(hash('sha256', $token), 0, 32);
     }
 
     private function demoSeededAt(ConnectionInterface $owner): ?CarbonImmutable

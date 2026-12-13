@@ -44,6 +44,12 @@ the demo is for.
   host means after a sleep, so the data a visitor sees is never more than a day
   old plus however long the site has been awake.
 
+To reset the demo before then (for example after a visitor has left it in a
+confusing state), set `DEMO_RESET_TOKEN` on the host to a value it has not had
+before, such as today's date and time. Changing an environment variable
+restarts the service on Render, and the next start rebuilds the demo once; the
+same value never resets it again.
+
 ## A reset cannot touch other data
 
 `php artisan demo:prepare` runs on every start and decides what to do:
@@ -54,6 +60,7 @@ the demo is for.
 | No users at all                                                 | Seeds the demo.               |
 | Has the `demo.seeded` marker and all three demo accounts, fresh | Nothing.                      |
 | Same, older than `DEMO_RESET_HOURS`                             | Rebuilds the demo.            |
+| Same, with a `DEMO_RESET_TOKEN` value not seen before           | Rebuilds the demo once.       |
 | Anything else (real data, a marker missing, an account missing) | Refuses, and the start stops. |
 
 So a demo container pointed at the wrong database by mistake fails to start

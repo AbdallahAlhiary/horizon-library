@@ -74,4 +74,30 @@ class DemoPrepareTest extends TestCase
         $this->assertTrue(DB::table('maintenance_runs')->where('task', DemoLibrarySeeder::MARKER)
             ->where('last_run_at', '>', now()->subHour())->exists());
     }
+
+    public function test_a_new_reset_token_rebuilds_the_demo_once(): void
+    {
+        config(['library.demo_mode' => true, 'library.demo_reset_hours' => 24, 'library.demo_reset_token' => '']);
+        $this->artisan('demo:prepare')->assertSuccessful();
+        User::factory()->create(['email' => 'visitor@example.com']);
+
+        config(['library.demo_reset_token' => 'reset-1']);
+        $this->artisan('demo:prepare')->expectsOutputToContain('DEMO_RESET_TOKEN changed')->assertSuccessful();
+        $this->assertFalse(User::query()->where('email', 'visitor@example.com')->exists(), 'a new token rebuilds the demo');
+        $this->assertTrue(User::query()->where('email', 'member@horizon.test')->exists());
+
+        User::factory()->create(['email' => 'visitor@example.com']);
+        $this->artisan('demo:prepare')->assertSuccessful();
+        $this->assertTrue(User::query()->where('email', 'visitor@example.com')->exists(), 'the same token does not reset again');
+    }
+
+    public function test_a_reset_token_never_touches_a_database_the_demo_did_not_create(): void
+    {
+        config(['library.demo_mode' => true, 'library.demo_reset_token' => 'reset-1']);
+        $real = User::factory()->admin()->create(['email' => 'head.librarian@example.org']);
+
+        $this->artisan('demo:prepare')->assertFailed();
+
+        $this->assertTrue(User::query()->whereKey($real->id)->exists());
+    }
 }

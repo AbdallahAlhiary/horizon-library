@@ -160,8 +160,9 @@ container until the new one passes its health check.
   point to inspect it first. For the demo itself, deleting the `demo.seeded`
   row from `maintenance_runs` is not a reset: it makes the start-up refuse the
   database. Free services have no shell, so to rebuild the demo early set
-  `DEMO_RESET_HOURS=1`, restart once the last rebuild is an hour old, then set
-  it back. Locally, `php artisan demo:prepare --now` does it at once.
+  `DEMO_RESET_TOKEN` to a new value in _Environment_; saving restarts the
+  service and the start-up rebuilds the demo once. Locally,
+  `php artisan demo:prepare --now` does it at once.
 
 ## Running the image locally
 

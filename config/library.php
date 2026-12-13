@@ -33,6 +33,10 @@ return [
     // In demo mode, the demo data is rebuilt at start-up once it is this old.
     'demo_reset_hours' => (int) env('DEMO_RESET_HOURS', 24),
 
+    // Set this to a new value (any text) on the host to rebuild the demo once
+    // at the next start, without waiting for DEMO_RESET_HOURS.
+    'demo_reset_token' => (string) env('DEMO_RESET_TOKEN', ''),
+
     // On a public demonstration, list the demo accounts on the sign-in page so
     // visitors can try each role. Never enable this for a real library.
     'show_demo_accounts' => (bool) env('DEMO_SHOW_ACCOUNTS', false),
