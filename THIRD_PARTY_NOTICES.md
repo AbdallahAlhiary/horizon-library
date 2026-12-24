@@ -21,6 +21,8 @@ Served from the app's own built assets through the Fontsource packages:
 
 - **Public Sans** (`@fontsource-variable/public-sans`), © 2015 The Public Sans
   Project Authors, SIL Open Font License 1.1.
+- **Bricolage Grotesque** (`@fontsource-variable/bricolage-grotesque`), © 2022
+  The Bricolage Grotesque Project Authors, SIL Open Font License 1.1.
 - **Newsreader** (`@fontsource-variable/newsreader`), © 2020 The Newsreader
   Project Authors, SIL Open Font License 1.1.
 

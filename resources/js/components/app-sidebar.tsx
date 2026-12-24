@@ -9,6 +9,7 @@ import {
     ScanLine,
     ScrollText,
     ShieldCheck,
+    Sunrise,
     UserPlus,
     Users,
 } from 'lucide-react';
@@ -24,17 +25,32 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { desk, holdShelf, overdue } from '@/routes';
+import { desk, holdShelf, overdue, overview } from '@/routes';
 import admin from '@/routes/admin';
 import catalogue from '@/routes/catalogue';
 import members from '@/routes/members';
 import titles from '@/routes/titles';
 import type { NavItem } from '@/types';
 
-const circulation: NavItem[] = [
+const circulation = (waiting: {
+    hold_shelf: number;
+    overdue: number;
+}): NavItem[] => [
+    { title: 'Overview', href: overview(), icon: Sunrise },
     { title: 'Desk', href: desk(), icon: ScanLine },
-    { title: 'Hold shelf', href: holdShelf(), icon: ListChecks },
-    { title: 'Overdue', href: overdue(), icon: Clock3 },
+    {
+        title: 'Hold shelf',
+        href: holdShelf(),
+        icon: ListChecks,
+        badge: waiting.hold_shelf,
+    },
+    {
+        title: 'Overdue',
+        href: overdue(),
+        icon: Clock3,
+        badge: waiting.overdue,
+        urgent: true,
+    },
 ];
 
 const collection: NavItem[] = [
@@ -55,7 +71,7 @@ const administration: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const { auth } = usePage().props;
+    const { auth, staff_waiting } = usePage().props;
 
     return (
         <Sidebar collapsible="icon" variant="inset" aria-label="Main">
@@ -64,9 +80,9 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <Link
-                                href={desk()}
+                                href={overview()}
                                 prefetch
-                                aria-label="Horizon Library, go to the desk"
+                                aria-label="Horizon Library, go to the overview"
                             >
                                 <AppLogo />
                             </Link>
@@ -76,7 +92,12 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent className="gap-1">
-                <NavMain label="Circulation" items={circulation} />
+                <NavMain
+                    label="Circulation"
+                    items={circulation(
+                        staff_waiting ?? { hold_shelf: 0, overdue: 0 },
+                    )}
+                />
                 <NavMain label="Collection" items={collection} />
                 <NavMain label="Members" items={people} />
                 {auth.user.role === 'admin' && (

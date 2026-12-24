@@ -1,6 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
 import AppLogo from '@/components/app-logo';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { CommandButton } from '@/components/command-palette';
+import { ThemeToggle } from '@/components/theme-toggle';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -69,8 +71,12 @@ export function MemberHeader() {
                         );
                     })}
                 </nav>
+                <div className="flex items-center gap-1 sm:ml-auto sm:gap-2">
+                    <CommandButton compact />
+                    <ThemeToggle />
+                </div>
                 <DropdownMenu>
-                    <DropdownMenuTrigger className="rounded-full sm:ml-auto">
+                    <DropdownMenuTrigger className="rounded-full">
                         <span className="sr-only">
                             Account menu for {auth.user.name}
                         </span>

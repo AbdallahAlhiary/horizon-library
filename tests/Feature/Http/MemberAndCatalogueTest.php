@@ -40,6 +40,53 @@ class MemberAndCatalogueTest extends TestCase
                 ->missing('loans.1'));
     }
 
+    public function test_a_member_with_something_overdue_is_told_in_the_second_person(): void
+    {
+        $me = $this->member(['name' => 'Layla Nasser']);
+        $this->lend($me, $this->titleWithCopies(1, ['title' => 'Late']));
+        $this->travel(20)->days();
+        $this->lend($me, $this->titleWithCopies(1, ['title' => 'On time']));
+        $this->travel(3)->days();
+
+        $this->actingAs($me)->get(route('portal'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('loans.0.renew_refusal', 'Overdue items cannot be renewed. Please return it to the desk.')
+                ->where('loans.1.renew_refusal', 'Bring back what is overdue first, then this can be renewed.'));
+    }
+
+    public function test_the_shelf_view_stands_in_call_number_order_and_shows_what_is_out(): void
+    {
+        $me = $this->member();
+        $b = $this->titleWithCopies(1, ['title' => 'Second', 'call_number' => '200 BBB']);
+        $c = $this->titleWithCopies(1, ['title' => 'Third', 'call_number' => '300 CCC']);
+        $a = $this->titleWithCopies(1, ['title' => 'First', 'call_number' => '100 AAA']);
+        $this->lend($me, $c);
+
+        $this->actingAs($me)->get(route('catalogue.index', ['view' => 'shelf']))
+            ->assertInertia(fn (Assert $page) => $page->where('filters.view', 'shelf')
+                ->where('titles.data.0.title', 'First')
+                ->where('titles.data.1.title', 'Second')
+                ->where('titles.data.2.title', 'Third'));
+
+        $this->get(route('catalogue.show', $b))
+            ->assertInertia(fn (Assert $page) => $page->has('neighbours', 3)
+                ->where('neighbours.0.id', $a->id)->where('neighbours.0.in', true)
+                ->where('neighbours.1.id', $b->id)
+                ->where('neighbours.2.id', $c->id)->where('neighbours.2.in', false));
+    }
+
+    public function test_quick_search_shows_people_only_to_staff(): void
+    {
+        $me = $this->member(['name' => 'Layla Nasser']);
+        $this->titleWithCopies(1, ['title' => 'Layla and the desert']);
+
+        $this->actingAs($me)->getJson(route('search', ['q' => 'layla']))->assertOk()
+            ->assertJsonCount(1, 'titles')->assertJsonPath('titles.0.available', 1)->assertJsonPath('members', []);
+        $this->actingAs($this->librarian)->getJson(route('search', ['q' => 'layla']))
+            ->assertJsonCount(1, 'titles')->assertJsonPath('members.0.id', $me->id);
+        $this->getJson(route('search', ['q' => '  ']))->assertExactJson(['titles' => [], 'members' => []]);
+    }
+
     public function test_renewing_from_the_portal_moves_the_due_date(): void
     {
         $me = $this->member();

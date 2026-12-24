@@ -7,15 +7,21 @@ reserve; librarians run the desk; administrators manage staff and rules.
 Built with Laravel 13, PostgreSQL, and React with TypeScript through Inertia.
 
 **Live demo: [horizon-library.onrender.com](https://horizon-library.onrender.com)**.
-The sign-in page lists a member, a librarian and an administrator account,
-with a button that fills each one in. The people and loans are fictional and
-the data is rebuilt at least once a day. It runs on free hosting, so the first
+The welcome page lets you walk in as a member, a librarian or an administrator
+with one press. The people and loans are fictional and the data is rebuilt at
+least once a day. It runs on free hosting, so the first
 visit after a quiet spell waits about a minute while the service wakes.
 
-![The circulation desk with a member open](docs/screenshots/desk.png)
+![The staff overview: every book out, lying on the day it is due](docs/screenshots/overview.png)
 
 ## Screens
 
+- **Overview** (staff): the library at a glance. Every book that is out lies on
+  the day it is due along a horizon, late ones below the line, and each opens
+  its borrower. Under it: lending and returns by day or week, the busiest hours,
+  most borrowed titles and subjects, where the copies are, and late fees. Every
+  figure is counted from the loans when the page opens, and every chart can be
+  read by keyboard or as a table.
 - **Desk** (librarians and administrators): one screen for the counter. Scan a
   card or type a name, see the member's standing before lending, scan items to
   lend, and scan returns with no card at all. A return says at once whether a
@@ -23,17 +29,27 @@ visit after a quiet spell waits about a minute while the service wakes.
   `/` anywhere to find a member.
 - **Hold shelf** and **Overdue**: the two lists the desk works through each day.
 - **Catalogue**: search by title, author, subject or ISBN, with live
-  availability; each title shows its copies, the holds queue and, for staff,
+  availability, as covers or as **shelves** in call number order, where a gap
+  is a book that is out; each title shows its copies, the holds queue and, for staff,
   copy status changes and new copies.
 - **Members**: search, registration, and a full record with loans, holds, fines
   (payments, and waivers for administrators), history and account actions.
 - **My library** (members): what is out and when it is due, why a renewal is
   refused, place in each queue, fines, notices and the member's own rules.
+- **Quick search** (`Ctrl K` or `⌘ K`): jump to any title or page, and for staff
+  any member, from wherever you are.
 - **Administration**: staff accounts, lending rules per membership, closed days
   and the audit log.
 
 <p>
-  <img src="docs/screenshots/title.png" alt="A title with its copies and holds queue, as a librarian sees it" width="62%">
+  <img src="docs/screenshots/welcome.png" alt="The welcome page, with one-press entry for each role" width="49%">
+  <img src="docs/screenshots/shelves.png" alt="The catalogue as bookshelves, with gaps for books on loan" width="49%">
+</p>
+<p>
+  <img src="docs/screenshots/desk.png" alt="The circulation desk with a member open" width="49%">
+  <img src="docs/screenshots/title.png" alt="A title with its copies and holds queue, as a librarian sees it" width="49%">
+</p>
+<p>
   <img src="docs/screenshots/my-library-phone-dark.png" alt="A member's loans, holds, fines and notices on a phone in dark mode" width="26%">
 </p>
 
@@ -117,11 +133,11 @@ finds it more than an hour stale, so a host that sleeps still catches up.
 ## Tests and checks
 
 ```bash
-php artisan test              # 188 unit, feature and concurrency tests (PostgreSQL)
+php artisan test              # 198 unit, feature and concurrency tests (PostgreSQL)
 vendor/bin/phpstan analyse    # static analysis, level 7
 vendor/bin/pint --test        # PHP style
 npm run check && npm run types:check
-scripts/e2e.sh                # 28 browser tests each in Chromium, Firefox and WebKit
+scripts/e2e.sh                # 35 browser tests each in Chromium, Firefox and WebKit
 scripts/docker-smoke.sh       # 27 checks against the built container image
 ```
 
@@ -129,8 +145,7 @@ The tests run on PostgreSQL as a least-privilege role, the same way the app
 runs in production; the concurrency tests fork processes and need `pcntl`.
 GitHub Actions runs all of it on PHP 8.4 and PostgreSQL 18, plus dependency
 audits, a migrate, roll back and re-migrate check, and the production image
-build. The browser tests also run against the live demo (all 28 pass there in
-Chromium and WebKit), and every role's workflows were checked by hand on it:
+build. Every role's workflows were checked by hand on it:
 lending, renewals, returns with capped fines, the holds queue and hold shelf,
 borrowing limits, payments, admin-only waivers, the audit log, role
 boundaries and simultaneous checkouts of one copy. Details in

@@ -3,6 +3,7 @@
 @import 'tw-animate-css';
 @import '@fontsource-variable/public-sans/wght.css';
 @import '@fontsource-variable/public-sans/wght-italic.css';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
 @import '@fontsource-variable/newsreader/opsz.css';
 @import '@fontsource-variable/newsreader/opsz-italic.css';
 
@@ -16,9 +17,15 @@
         'Public Sans Variable', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+    --font-display:
+        'Bricolage Grotesque Variable', 'Public Sans Variable', ui-sans-serif,
+        sans-serif;
     --font-book: 'Newsreader Variable', ui-serif, Georgia, serif;
 
     --color-sun: var(--sun);
+    --color-lent: var(--lent);
+    --color-back: var(--back);
+    --color-grid: var(--grid);
     --color-overdue: var(--overdue);
     --color-overdue-soft: var(--overdue-soft);
     --color-soon: var(--soon);
@@ -77,78 +84,85 @@
 }
 
 /*
- * Horizon Library tokens. Ink and paper carry the interface; dusk indigo is
- * the one accent, used for actions and focus. Colour otherwise means state:
- * overdue, due soon, ready. Books speak in Newsreader, the system in Public Sans.
+ * Horizon Library tokens. Night sky frames the work, paper holds it; dusk
+ * indigo is the one accent, used for actions and focus, and the sun marks
+ * where you are. Colour otherwise means state:
+ * overdue, due soon, ready. Books speak in Newsreader, headings in
+ * Bricolage Grotesque, the system in Public Sans.
  */
 :root {
-    --background: #f4f5f7;
-    --foreground: #1a1f2b;
+    --background: #f3f4f9;
+    --foreground: #161a2b;
     --card: #ffffff;
-    --card-foreground: #1a1f2b;
+    --card-foreground: #161a2b;
     --popover: #ffffff;
-    --popover-foreground: #1a1f2b;
-    --primary: #33408f;
-    --primary-hover: #283373;
+    --popover-foreground: #161a2b;
+    --primary: #3b46b4;
+    --primary-hover: #2c3594;
     --primary-foreground: #ffffff;
-    --secondary: #e9ebf0;
-    --secondary-foreground: #1a1f2b;
-    --muted: #eceef2;
-    --muted-foreground: #565d6d;
-    --accent: #e8eaf4;
-    --accent-foreground: #1a1f2b;
+    --secondary: #e6e8f3;
+    --secondary-foreground: #161a2b;
+    --muted: #eaecf5;
+    --muted-foreground: #535a72;
+    --accent: #e7e9f7;
+    --accent-foreground: #161a2b;
     --destructive: #b42318;
     --destructive-foreground: #ffffff;
-    --border: #dde0e6;
-    --input: #c3c8d3;
+    --border: #dcdfeb;
+    --input: #bfc4d8;
     --ring: #4e5cc0;
-    --radius: 0.375rem;
+    --radius: 0.625rem;
 
-    --sun: #e3a33b;
+    --sun: #f0a53a;
     --overdue: #b42318;
     --overdue-soft: #fdecea;
     --soon: #8a5300;
     --soon-soft: #fcf1dc;
     --ready: #1d7349;
     --ready-soft: #e4f3ea;
-    --info-soft: #e8eaf4;
+    --info-soft: #e7e9f9;
 
-    --chart-1: #33408f;
-    --chart-2: #1d7349;
+    --chart-1: #4450c4;
+    --chart-2: #c8741a;
     --chart-3: #8a5300;
     --chart-4: #b42318;
     --chart-5: #565d6d;
 
-    --sidebar: #eceef2;
-    --sidebar-foreground: #1a1f2b;
-    --sidebar-primary: #33408f;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #dfe2ea;
-    --sidebar-accent-foreground: #1a1f2b;
-    --sidebar-border: #dde0e6;
-    --sidebar-ring: #4e5cc0;
+    --sidebar: #141833;
+    --sidebar-foreground: #c9cde4;
+    --sidebar-primary: #f0a53a;
+    --sidebar-primary-foreground: #141833;
+    --sidebar-accent: #262c55;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #2a3058;
+    --sidebar-ring: #a3adff;
+    --lent: #4450c4;
+    --back: #c8741a;
+    --grid: #e4e6f0;
+    --lift:
+        0 1px 2px rgb(22 26 43 / 0.05), 0 10px 28px -18px rgb(22 26 43 / 0.28);
 }
 
 .dark {
-    --background: #111318;
-    --foreground: #e6e8ee;
-    --card: #181b22;
-    --card-foreground: #e6e8ee;
-    --popover: #1c2028;
-    --popover-foreground: #e6e8ee;
-    --primary: #a3adff;
-    --primary-hover: #bcc3ff;
-    --primary-foreground: #111427;
-    --secondary: #232731;
-    --secondary-foreground: #e6e8ee;
-    --muted: #1e222b;
-    --muted-foreground: #a0a7b6;
-    --accent: #252a36;
-    --accent-foreground: #e6e8ee;
+    --background: #0f1220;
+    --foreground: #e8eaf6;
+    --card: #171b2e;
+    --card-foreground: #e8eaf6;
+    --popover: #1c2138;
+    --popover-foreground: #e8eaf6;
+    --primary: #a6afff;
+    --primary-hover: #c0c7ff;
+    --primary-foreground: #10132a;
+    --secondary: #242a45;
+    --secondary-foreground: #e8eaf6;
+    --muted: #1d2239;
+    --muted-foreground: #a3aac6;
+    --accent: #252b49;
+    --accent-foreground: #e8eaf6;
     --destructive: #ff8f85;
     --destructive-foreground: #2a0d0a;
-    --border: #2b303b;
-    --input: #3c4250;
+    --border: #293050;
+    --input: #3b4369;
     --ring: #8792f2;
 
     --overdue: #ff9a90;
@@ -157,22 +171,27 @@
     --soon-soft: #33280f;
     --ready: #79d6a3;
     --ready-soft: #15301f;
-    --info-soft: #232842;
+    --info-soft: #22284a;
 
-    --chart-1: #a3adff;
-    --chart-2: #79d6a3;
+    --chart-1: #7a84ec;
+    --chart-2: #c67a22;
     --chart-3: #f0c36d;
     --chart-4: #ff9a90;
     --chart-5: #a0a7b6;
 
-    --sidebar: #15171d;
-    --sidebar-foreground: #e6e8ee;
-    --sidebar-primary: #a3adff;
-    --sidebar-primary-foreground: #111427;
-    --sidebar-accent: #232731;
-    --sidebar-accent-foreground: #e6e8ee;
-    --sidebar-border: #262a34;
+    --sidebar: #090b17;
+    --sidebar-foreground: #b9bedb;
+    --sidebar-primary: #f3b04c;
+    --sidebar-primary-foreground: #090b17;
+    --sidebar-accent: #1d2240;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #1c213c;
     --sidebar-ring: #8792f2;
+    --sun: #f3b04c;
+    --lent: #7a84ec;
+    --back: #c67a22;
+    --grid: #252b48;
+    --lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 32px -20px rgb(0 0 0 / 0.8);
 }
 
 @layer base {
@@ -254,4 +273,162 @@
 
 .shelf-spine {
     animation: spine-settle 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@utility lift {
+    box-shadow: var(--lift);
+}
+
+/* Content arrives from just below its place, once. --i staggers siblings. */
+@keyframes arrive {
+    from {
+        transform: translateY(10px);
+        opacity: 0;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+@utility arrive {
+    animation: arrive 460ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* Bars grow from the axis they are measured on. */
+@keyframes grow-x {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes grow-y {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@utility grow-x {
+    transform-origin: left;
+    animation: grow-x 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+@utility grow-y {
+    animation: grow-y 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 12ms);
+}
+
+/* The sky over the horizon. The hour picks the band; every band is dark
+   enough at the top for white text. */
+.sky {
+    background: linear-gradient(
+        180deg,
+        #141a3f 0%,
+        #2a2f74 46%,
+        #7a4a86 78%,
+        #e08a56 100%
+    );
+    color: #fff;
+}
+.sky[data-hour='night'] {
+    background: linear-gradient(180deg, #0a0d20 0%, #141a40 55%, #2b3170 100%);
+}
+.sky[data-hour='day'] {
+    background: linear-gradient(180deg, #1b2a6b 0%, #2f479b 52%, #6f8fce 100%);
+}
+.sky[data-hour='dusk'] {
+    background: linear-gradient(
+        180deg,
+        #17153a 0%,
+        #3b2a68 48%,
+        #9a4569 80%,
+        #ec9450 100%
+    );
+}
+
+/* A book pulled from the shelf keeps its place while the page changes. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 220ms;
+}
+::view-transition-group(book) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* The light switch: the new theme opens out from the button. */
+.theme-reveal::view-transition-old(root),
+.theme-reveal::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+/* Shelf boards drawn once per row of books, however many rows the width makes. */
+@utility shelf-boards {
+    background-image: repeating-linear-gradient(
+        180deg,
+        transparent 0 calc(var(--shelf) - 14px),
+        var(--board-edge) calc(var(--shelf) - 14px) calc(var(--shelf) - 11px),
+        var(--board) calc(var(--shelf) - 11px) calc(var(--shelf) - 3px),
+        transparent calc(var(--shelf) - 3px) var(--shelf)
+    );
+}
+:root {
+    --board: #cfd3e6;
+    --board-edge: #e9ebf6;
+}
+.dark {
+    --board: #2a3052;
+    --board-edge: #3b4370;
+}
+
+/* Books land on their day, left to right; the sun comes up once. */
+@keyframes book-land {
+    from {
+        transform: translateY(-26px);
+        opacity: 0;
+    }
+}
+@utility book-land {
+    animation: book-land 420ms cubic-bezier(0.3, 1.25, 0.5, 1) both;
+    animation-delay: calc(200ms + var(--i, 0) * 18ms);
+}
+@keyframes sun-rise {
+    from {
+        transform: translateY(70px);
+        opacity: 0.4;
+    }
+}
+.sun-rise {
+    animation: sun-rise 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* The welcome shelf passes slowly; it holds two copies of itself, so it never ends. */
+@keyframes shelf-drift {
+    to {
+        transform: translateX(-50%);
+    }
+}
+.shelf-drift {
+    animation: shelf-drift 140s linear infinite;
+}
+.shelf-drift:hover {
+    animation-play-state: paused;
+}
+
+@keyframes ring-draw {
+    from {
+        stroke-dashoffset: var(--around);
+    }
+}
+.ring-draw {
+    animation: ring-draw 900ms 200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }

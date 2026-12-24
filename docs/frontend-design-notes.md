@@ -31,30 +31,38 @@ How the interface looks and behaves, and why. The code is in
   and each was checked against the code: a password reset really ends the
   person's sessions, a closed day really moves due dates. The member's page
   says why a renewal is refused instead of offering a button that would fail.
-  There are no invented counts, charts or placeholder controls.
-- **Colour only for state.** Overdue (red), due soon (amber), ready for
-  pickup (green), blocked and suspended. Everything else is type, spacing and
-  hairlines on a calm neutral base. No gradients, card grids, decorative
-  badges or vanity numbers.
+  Charts are drawn only from the library's own loans, and say so when there
+  is nothing to draw.
+- **One idea, drawn everywhere.** A loan is a book that will come back over
+  the horizon. The overview lays every open loan on the day it is due, with the
+  sun at today and late books under the line; the welcome page stands the
+  collection in front of the same sunrise.
+- **Colour has a job.** Working screens stay calm: overdue (red), due soon
+  (amber), ready for pickup (green), blocked and suspended. The sky, the
+  bookcloth and the covers carry the character.
+- **Books look like books.** Shelves stand in call number order with real gaps
+  for what is out, and the same title always has the same cloth, height and
+  cover drawing.
 - **Plain dates and money.** Dates in library time, written out ("Thu 3 Dec",
   "9 days overdue"); money as `JOD 1.250` with tabular figures.
 
 ## Identity
 
 - **Mark:** a sun half-risen over a horizon line and two shelves, on an ink
-  tile. The sun's amber is the only accent outside state colours, used for the
-  logo and the marker beside the current page in the navigation.
-- **Type:** Public Sans for the interface (a sturdy public-service sans) and
-  Newsreader for book titles, so books read as books. Both are variable fonts
-  served from the app itself (no font CDN, which the content security policy
-  would refuse anyway).
-- **Book jackets:** there are no cover images. Each title gets a typographic
-  jacket in one of eight bookcloth colours, picked from its title, with its call
-  number on a spine label. The sign-in page shows a shelf of the catalogue's
-  spines under the rising sun.
-- **Palette:** light paper `#f4f5f7` with ink `#1a1f2b` and a dusk-indigo
-  primary `#33408f`; a separate dark palette (`#111318` background, `#a3adff`
-  primary), not an inversion. Both pass WCAG AA contrast in the axe scans.
+  tile. The sun's amber is used for the logo, the horizon and the marker beside the current
+  page in the navigation.
+- **Type:** Bricolage Grotesque for headings and large figures, Public Sans for
+  the interface, and Newsreader for book titles, so books read as books. All
+  are variable fonts served from the app itself (no font CDN, which the content
+  security policy would refuse anyway).
+- **Book covers:** there are no cover images. Each title gets a cover in one of
+  nine bookcloth colours with one of eight drawings, picked from its title, and
+  its call number on a label. On a title page the cover becomes a book that
+  turns with the pointer.
+- **Palette:** a night-indigo frame around cool paper, one indigo for actions,
+  and amber kept for the sun and the current page. Dark is a palette of its
+  own, not an inversion. Both pass WCAG AA contrast in the axe scans, and a
+  switch in the top bar remembers the choice.
 
 ## Layout
 
@@ -71,10 +79,19 @@ How the interface looks and behaves, and why. The code is in
 
 ## Motion
 
-Small and functional only: a row that just changed fades from a highlight, the
-sign-in shelf rises once, dialogs fade. Everything honours
-`prefers-reduced-motion`. CSS transitions were enough, so no animation library
-was added.
+Motion explains where things are: books land on their due day from left to
+right, the sun comes up once, a cover travels from the catalogue to its title
+page, a book slides out of the shelf under the pointer, and a row that just
+changed fades from a highlight. It is all CSS and the browser's own view
+transitions, so no animation library was added, and everything honours
+`prefers-reduced-motion`.
+
+## Charts
+
+Two series colours, checked for contrast and colour-vision deficiency in each
+theme: indigo `#4450c4` and amber `#c8741a` on light, `#7a84ec` and `#c67a22`
+on dark. Every chart has a sentence that says what it shows; the bar chart
+answers the pointer and the arrow keys, and can switch to a table.
 
 ## Accessibility
 
@@ -94,6 +111,5 @@ skills from the author's machine as guidance: premium-frontend (direction,
 library choices and its QA checklist), frontend-design, ux-copy,
 design-critique, accessibility-review, 21st's UI review and the Motion
 reference. Their advice shaped the result; their files are not part of this
-repository. Magic UI and Motion components were considered and not used:
-the screens did not need anything CSS could not do, and every dependency has
-to earn its place. The components come from the starter kit's shadcn/ui set.
+repository. Motion was tried and removed: the screens did not need anything CSS
+could not do, and every dependency has to earn its place. The components come from the starter kit's shadcn/ui set.

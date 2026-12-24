@@ -10,7 +10,7 @@ test.describe('member portal', () => {
         await expect(
             page.getByRole('heading', { name: 'My library' }),
         ).toBeVisible();
-        const loans = page.getByRole('table', { name: 'Items on loan' });
+        const loans = page.getByRole('list', { name: 'Items on loan' });
         await expect(
             loans.getByText('Designing Data-Intensive Applications'),
         ).toBeVisible();

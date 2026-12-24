@@ -12,7 +12,7 @@ use the whole system. It runs with `DEMO_MODE=true`.
 | Member        | `member@horizon.test`    |
 
 All three use the password in `DEMO_PASSWORD`, which is set on the host and is
-never committed. With `DEMO_SHOW_ACCOUNTS=true` the sign-in page lists the
+never committed. With `DEMO_SHOW_ACCOUNTS=true` the welcome and sign-in pages offer the
 accounts and the password, with a button that fills them in. Locally, without
 `DEMO_PASSWORD`, the seeder uses `password`; in production it refuses to seed
 without one.

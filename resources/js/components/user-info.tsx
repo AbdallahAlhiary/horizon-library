@@ -21,7 +21,7 @@ export function UserInfo({
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
-                <span className="truncate text-xs text-muted-foreground">
+                <span className="truncate text-xs opacity-80">
                     {showEmail ? user.email : user.role_label}
                 </span>
             </div>

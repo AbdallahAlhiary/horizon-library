@@ -6,6 +6,7 @@ use App\Enums\AccountStatus;
 use App\Models\AuditEvent;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\Concerns\BuildsLibrary;
 use Tests\Concerns\RefreshDatabase;
 use Tests\TestCase;
@@ -29,6 +30,20 @@ class DemoModeTest extends TestCase
         $this->demoAdmin = User::factory()->admin()->create(['email' => 'admin@horizon.test']);
         $this->demoLibrarian = User::factory()->librarian()->create(['email' => 'librarian@horizon.test']);
         $this->demoMember = $this->member(['email' => 'member@horizon.test']);
+    }
+
+    public function test_the_desk_offers_real_barcodes_to_visitors_without_a_scanner(): void
+    {
+        $this->titleWithCopies(2, ['title' => 'Two copies']);
+        $out = $this->titleWithCopies(2, ['title' => 'One is out']);
+        $this->lend($this->demoMember, $out);
+
+        $this->actingAs($this->demoLibrarian)->get(route('desk'))
+            ->assertInertia(fn (Assert $page) => $page->has('suggestions.lend', 1)
+                ->where('suggestions.lend.0.note', 'Two copies'));
+
+        config(['library.demo_mode' => false]);
+        $this->get(route('desk'))->assertInertia(fn (Assert $page) => $page->where('suggestions', null));
     }
 
     public function test_a_demo_account_cannot_change_its_own_sign_in(): void

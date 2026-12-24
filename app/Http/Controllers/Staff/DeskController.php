@@ -3,15 +3,20 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Domain\Circulation\CirculationService;
+use App\Domain\Demo\DemoAccounts;
 use App\Domain\LibraryCalendar;
 use App\Domain\Money;
+use App\Enums\AccountStatus;
+use App\Enums\CopyStatus;
 use App\Enums\HoldStatus;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\MemberRecord;
+use App\Models\Copy;
 use App\Models\Hold;
 use App\Models\Loan;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -50,15 +55,50 @@ class DeskController extends Controller
                     'id' => $loan->id,
                     'kind' => $loan->returned_at !== null && $loan->returned_at->gte($today) ? 'returned' : 'issued',
                     'title' => $loan->copy->title->title,
+                    'title_id' => $loan->copy->title_id,
                     'barcode' => $loan->copy->barcode,
                     'member' => ['id' => $loan->member_id, 'name' => $loan->member->name],
                     'at' => ($loan->returned_at ?? $loan->loaned_at)->format(DATE_ATOM),
                 ])->all(),
+            'suggestions' => DemoAccounts::enabled() ? $this->suggestions($today) : null,
             'queues' => [
                 'hold_shelf' => Hold::query()->where('status', HoldStatus::Ready)->count(),
                 'overdue' => Loan::query()->open()->where('due_on', '<', $today->toDateString())->count(),
+                'due_today' => Loan::query()->open()->where('due_on', $today->toDateString())->count(),
             ],
         ]);
+    }
+
+    /**
+     * On the public demo a visitor has no library card or book to scan, so
+     * the desk offers real ones that show what it does.
+     *
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private function suggestions(CarbonImmutable $today): array
+    {
+        $late = Loan::query()->open()->where('due_on', '<', $today->toDateString())
+            ->with(['copy.title', 'member'])->orderBy('due_on')->first();
+        $wanted = Loan::query()->open()->with(['copy.title', 'member'])
+            ->whereHas('copy.title.holds', fn ($q) => $q->where('status', HoldStatus::Waiting))->orderBy('due_on')->first();
+        $clear = User::query()->where('role', Role::Member)->where('status', AccountStatus::Active)
+            ->whereDoesntHave('loans', fn ($q) => $q->whereNull('returned_at')->where('due_on', '<', $today->toDateString()))
+            ->orderBy('name')->first();
+
+        return [
+            'members' => array_values(array_filter([
+                $clear ? ['id' => $clear->id, 'name' => $clear->name, 'note' => 'can borrow'] : null,
+                $late ? ['id' => $late->member_id, 'name' => $late->member->name, 'note' => 'blocked by a late book'] : null,
+            ])),
+            'lend' => array_values(Copy::query()->where('status', CopyStatus::Available)->with('title')
+                ->whereDoesntHave('title.copies', fn ($q) => $q->where('status', CopyStatus::OnLoan))
+                ->orderBy('barcode')->limit(12)->get()->unique('title_id')->take(3)
+                ->map(fn (Copy $copy) => ['barcode' => $copy->barcode, 'note' => $copy->title->title])->all()),
+            'return' => array_values(array_filter([
+                $late ? ['barcode' => $late->copy->barcode, 'note' => 'late, adds a fine'] : null,
+                $wanted ? ['barcode' => $wanted->copy->barcode, 'note' => 'someone is waiting for it'] : null,
+            ])),
+        ];
     }
 
     public function checkout(Request $request, CirculationService $circulation, LibraryCalendar $calendar): RedirectResponse

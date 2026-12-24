@@ -9,8 +9,8 @@ export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
             aria-hidden="true"
             {...props}
         >
-            <rect width="32" height="32" rx="7" fill="#1a1f2b" />
-            <path d="M8.5 19.5a7.5 7.5 0 0 1 15 0Z" fill="#e3a33b" />
+            <rect width="32" height="32" rx="7" fill="#262c55" />
+            <path d="M8.5 19.5a7.5 7.5 0 0 1 15 0Z" fill="#f0a53a" />
             <path
                 d="M5 19.5h22"
                 stroke="#f4f5f7"

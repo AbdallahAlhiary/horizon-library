@@ -1,12 +1,13 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { ChevronLeft } from 'lucide-react';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ActionDialog } from '@/components/library/action-dialog';
 import { AvailabilityText } from '@/components/library/availability';
-import { BookCover } from '@/components/library/book-cover';
+import { Book3D } from '@/components/library/book-3d';
 import { Field, NativeSelect, Textarea } from '@/components/library/field';
 import { Facts, Page, Section } from '@/components/library/page';
 import { RuleNotice } from '@/components/library/rule-notice';
+import { Shelf, type SpineBook } from '@/components/library/shelf';
 import { StateText, copyTone } from '@/components/library/state-text';
 import { Table, Td, Th } from '@/components/library/table';
 import { Button } from '@/components/ui/button';
@@ -315,16 +316,30 @@ export default function TitleShow({
     title,
     mine,
     queue,
+    neighbours,
     manualStatuses,
 }: {
     title: TitleDetail;
     mine: Mine;
     queue: Hold[] | null;
+    neighbours: SpineBook[];
     manualStatuses: { value: string; label: string }[] | null;
 }) {
     const { auth } = usePage().props;
     const staff = auth.user.role !== 'member';
     const [editing, setEditing] = useState<Copy | null>(null);
+    const strip = useRef<HTMLDivElement>(null);
+
+    // Start with this book in the middle of its shelf.
+    useLayoutEffect(() => {
+        const here =
+            strip.current?.querySelector<HTMLElement>('[aria-current]');
+        if (strip.current && here) {
+            strip.current.scrollLeft =
+                (here.parentElement ?? here).offsetLeft -
+                strip.current.clientWidth / 2;
+        }
+    }, [title.id]);
 
     return (
         <>
@@ -338,18 +353,17 @@ export default function TitleShow({
                     Catalogue
                 </Link>
 
-                <article className="mt-6 grid gap-10 md:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
+                <article className="mt-6 grid gap-10 md:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
                     <div className="flex justify-center md:block">
-                        <BookCover
+                        <Book3D
                             title={title.title}
                             authors={title.authors}
                             callNumber={title.call_number}
-                            size="lg"
                         />
                     </div>
                     <div className="min-w-0 space-y-8">
                         <header className="space-y-2">
-                            <h1 className="font-book text-[2.1rem] leading-[1.1] font-medium tracking-[-0.01em] text-balance sm:text-[2.6rem]">
+                            <h1 className="font-book text-[2.4rem] leading-[1.02] font-medium tracking-[-0.025em] text-balance sm:text-[3.4rem]">
                                 {title.title}
                             </h1>
                             {title.subtitle && (
@@ -603,6 +617,26 @@ export default function TitleShow({
                         )}
                     </div>
                 </article>
+                {neighbours.length > 1 && (
+                    <Section
+                        title="On the same shelf"
+                        id="neighbours"
+                        className="mt-14"
+                        description="Its neighbours in call number order. A dashed outline is a book that is out."
+                    >
+                        <div
+                            ref={strip}
+                            className="[scrollbar-width:thin] overflow-x-auto pt-2"
+                        >
+                            <Shelf
+                                label="Books on the same shelf"
+                                books={neighbours}
+                                current={title.id}
+                                className="w-max min-w-full flex-nowrap"
+                            />
+                        </div>
+                    </Section>
+                )}
             </Page>
             {editing && manualStatuses && (
                 <CopyStatusDialog

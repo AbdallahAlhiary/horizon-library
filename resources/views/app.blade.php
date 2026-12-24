@@ -36,11 +36,11 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style nonce="{{ Vite::cspNonce() }}">
             html {
-                background-color: #f4f5f7;
+                background-color: #f3f4f9;
             }
 
             html.dark {
-                background-color: #111318;
+                background-color: #0f1220;
             }
         </style>
 
@@ -48,6 +48,7 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <meta name="color-scheme" content="light dark">
+        <meta name="description" content="A working library circulation system: lending, renewals, a fair holds queue and fines.">
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])

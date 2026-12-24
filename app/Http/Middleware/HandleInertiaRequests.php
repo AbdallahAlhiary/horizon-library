@@ -2,6 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\LibraryCalendar;
+use App\Enums\HoldStatus;
+use App\Models\Hold;
+use App\Models\Loan;
 use App\Models\Notice;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -55,6 +59,11 @@ class HandleInertiaRequests extends Middleware
                     ? fn () => Notice::query()->where('user_id', $user->id)->whereNull('read_at')->count()
                     : 0,
             ],
+            // Counts beside the menu, for staff only.
+            'staff_waiting' => $user?->isStaff() ? fn () => [
+                'hold_shelf' => Hold::query()->where('status', HoldStatus::Ready)->count(),
+                'overdue' => Loan::query()->open()->where('due_on', '<', app(LibraryCalendar::class)->today()->toDateString())->count(),
+            ] : null,
             'library' => [
                 'timezone' => config('library.timezone'),
                 'currency' => config('library.currency'),

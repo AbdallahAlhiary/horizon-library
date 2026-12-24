@@ -7,9 +7,16 @@ import {
 } from './support';
 
 const pages: Record<Role | 'guest', string[]> = {
-    guest: ['/login'],
-    member: ['/my-library', '/catalogue', '/catalogue/19', '/settings/profile'],
+    guest: ['/', '/login'],
+    member: [
+        '/my-library',
+        '/catalogue',
+        '/catalogue?view=shelf',
+        '/catalogue/19',
+        '/settings/profile',
+    ],
     librarian: [
+        '/overview',
         '/desk',
         '/desk?member=4',
         '/hold-shelf',

@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { ArrowDownToLine, ArrowUpFromLine, CornerDownLeft } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { BookCover } from '@/components/library/book-cover';
 import { Field, Textarea } from '@/components/library/field';
 import {
     accruingOn,
@@ -21,6 +22,7 @@ import {
     todayInLibrary,
     ruleError,
 } from '@/lib/format';
+import { useInitials } from '@/hooks/use-initials';
 import { useDeskFocus } from '@/hooks/use-desk-focus';
 import { cn } from '@/lib/utils';
 import { desk as deskRoute, holdShelf, overdue } from '@/routes';
@@ -37,12 +39,57 @@ type Activity = {
     at: string;
 };
 
+type Scan = { barcode: string; note: string };
+type Suggestions = {
+    members: { id: number; name: string; note: string }[];
+    lend: Scan[];
+    return: Scan[];
+} | null;
+
+/** Demo only: real barcodes to try, since a visitor has nothing to scan. */
+function TryScans({
+    scans,
+    onPick,
+}: {
+    scans: Scan[];
+    onPick: (barcode: string) => void;
+}) {
+    if (scans.length === 0) return null;
+
+    return (
+        <div className="text-sm">
+            <p className="text-muted-foreground">
+                No scanner? Pick a real barcode:
+            </p>
+            <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                {scans.map((scan) => (
+                    <li key={scan.barcode}>
+                        <button
+                            type="button"
+                            onClick={() => onPick(scan.barcode)}
+                            className="rounded-md border bg-card px-2.5 py-1 text-left transition-colors hover:border-ring hover:bg-accent pointer-coarse:min-h-11"
+                        >
+                            <span className="font-medium code-id">
+                                {scan.barcode}
+                            </span>{' '}
+                            <span className="text-muted-foreground">
+                                {scan.note}
+                            </span>
+                        </button>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+}
+
 type Props = {
+    suggestions: Suggestions;
     find: string;
     member: MemberRecord | null;
     matches: MemberSummary[];
     activity: Activity[];
-    queues: { hold_shelf: number; overdue: number };
+    queues: { hold_shelf: number; overdue: number; due_today: number };
 };
 
 /** One scan field: big, always labelled, and focus comes back to it after every action. */
@@ -81,7 +128,7 @@ function ScanField({
                     spellCheck={false}
                     aria-invalid={error ? true : undefined}
                     aria-describedby={error ? `${id}-error` : undefined}
-                    className="h-12 w-full rounded-md border border-input bg-card pr-12 pl-4 text-lg font-medium code-id shadow-xs outline-none placeholder:font-normal placeholder:text-muted-foreground/60 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive"
+                    className="h-14 w-full rounded-lg border border-input bg-background pr-12 pl-4 text-lg font-medium code-id shadow-xs outline-none placeholder:font-normal placeholder:text-muted-foreground/60 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive"
                 />
                 <CornerDownLeft
                     aria-hidden="true"
@@ -102,9 +149,11 @@ function ScanField({
 
 function LendForm({
     member,
+    scans,
     onLent,
 }: {
     member: MemberRecord;
+    scans: Scan[];
     onLent: (added: number[]) => void;
 }) {
     const { rule } = usePage().props;
@@ -157,6 +206,13 @@ function LendForm({
                 inputRef={scan}
                 error={form.errors.barcode}
                 autoFocus
+            />
+            <TryScans
+                scans={scans}
+                onPick={(barcode) => {
+                    form.setData('barcode', barcode);
+                    scan.current?.focus();
+                }}
             />
             <RuleNotice
                 message={ruleError(form.errors)}
@@ -221,8 +277,10 @@ function LendForm({
 }
 
 function ReturnForm({
+    scans,
     onResult,
 }: {
+    scans: Scan[];
     onResult: (result: CheckinFlash | null) => void;
 }) {
     const scan = useRef<HTMLInputElement>(null);
@@ -255,6 +313,13 @@ function ReturnForm({
                 onChange={(v) => form.setData('barcode', v)}
                 inputRef={scan}
                 error={form.errors.barcode}
+            />
+            <TryScans
+                scans={scans}
+                onPick={(barcode) => {
+                    form.setData('barcode', barcode);
+                    scan.current?.focus();
+                }}
             />
             <RuleNotice message={ruleError(form.errors)} />
             <Button
@@ -335,36 +400,47 @@ function ReturnReceipt({ result }: { result: CheckinFlash }) {
 
 function MemberPanel({
     member,
+    scans,
     highlight,
     onLent,
 }: {
     member: MemberRecord;
+    scans: Scan[];
     highlight: number[];
     onLent: (added: number[]) => void;
 }) {
     const { auth } = usePage().props;
+    const initials = useInitials();
 
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <h2 className="text-xl font-semibold tracking-[-0.01em]">
-                        {member.name}
-                    </h2>
-                    <p className="text-sm text-muted-foreground">
-                        <span className="code-id">
-                            Card {member.card_number}
-                        </span>
-                        , {member.member_type} member
-                        {member.status === 'suspended' && (
-                            <StateText tone="overdue" className="ml-2">
-                                Suspended
-                            </StateText>
-                        )}
-                    </p>
+                <div className="flex items-center gap-4">
+                    <span
+                        aria-hidden="true"
+                        className="grid size-14 shrink-0 place-items-center rounded-full bg-primary font-display text-lg font-semibold text-primary-foreground"
+                    >
+                        {initials(member.name)}
+                    </span>
+                    <div>
+                        <h2 className="font-display text-[1.7rem] leading-tight font-semibold tracking-[-0.025em]">
+                            {member.name}
+                        </h2>
+                        <p className="text-sm text-muted-foreground">
+                            <span className="code-id">
+                                Card {member.card_number}
+                            </span>
+                            , {member.member_type} member
+                            {member.status === 'suspended' && (
+                                <StateText tone="overdue" className="ml-2">
+                                    Suspended
+                                </StateText>
+                            )}
+                        </p>
+                    </div>
                 </div>
                 <div className="flex gap-2">
-                    <Button asChild variant="ghost" size="sm">
+                    <Button asChild variant="outline" size="sm">
                         <Link href={members.show(member.id)}>Full record</Link>
                     </Button>
                     <Button
@@ -395,7 +471,9 @@ function MemberPanel({
                 </RuleNotice>
             )}
 
-            <LendForm member={member} onLent={onLent} />
+            <div className="rounded-xl border bg-card p-5 lift">
+                <LendForm member={member} scans={scans} onLent={onLent} />
+            </div>
 
             <Section title={`On loan (${member.loans.length})`} id="loans">
                 <LoansTable
@@ -428,7 +506,9 @@ function MemberPanel({
 function FindMember({
     find,
     matches,
+    people,
 }: {
+    people: { id: number; name: string; note: string }[];
     find: string;
     matches: MemberSummary[];
 }) {
@@ -459,13 +539,39 @@ function FindMember({
                         ref={findInput}
                         onChange={(e) => setValue(e.target.value)}
                         autoComplete="off"
-                        className="h-12 w-full rounded-md border border-input bg-card px-4 text-lg code-id shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        className="h-14 w-full rounded-lg border border-input bg-background px-4 text-lg code-id shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
                     />
-                    <Button type="submit" size="lg" className="h-12">
+                    <Button type="submit" size="lg" className="h-14">
                         Find
                     </Button>
                 </div>
             </form>
+            {find === '' && people.length > 0 && (
+                <div className="text-sm">
+                    <p className="text-muted-foreground">
+                        No card to scan? Open a member:
+                    </p>
+                    <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                        {people.map((p) => (
+                            <li key={p.id}>
+                                <Link
+                                    href={deskRoute.url({
+                                        query: { member: p.id },
+                                    })}
+                                    className="inline-flex min-h-8 items-center gap-1.5 rounded-md border bg-card px-2.5 transition-colors hover:border-ring hover:bg-accent pointer-coarse:min-h-11"
+                                >
+                                    <span className="font-medium">
+                                        {p.name}
+                                    </span>
+                                    <span className="text-muted-foreground">
+                                        {p.note}
+                                    </span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
             {find !== '' && (
                 <div aria-live="polite">
                     {matches.length === 0 ? (
@@ -521,6 +627,7 @@ export default function Desk({
     matches,
     activity,
     queues,
+    suggestions,
 }: Props) {
     const [highlight, setHighlight] = useState<number[]>([]);
     const [receipt, setReceipt] = useState<CheckinFlash | null>(null);
@@ -538,6 +645,12 @@ export default function Desk({
                             aria-label="Waiting at the desk"
                             className="flex gap-2 text-sm"
                         >
+                            <span className="px-1 py-1.5 text-muted-foreground">
+                                <span className="font-semibold text-foreground figures">
+                                    {queues.due_today}
+                                </span>{' '}
+                                due today
+                            </span>
                             <Link
                                 href={holdShelf()}
                                 className="rounded-md border bg-card px-3 py-1.5 hover:bg-accent"
@@ -568,12 +681,13 @@ export default function Desk({
                     }
                 />
 
-                <div className="mt-8 grid gap-10 min-[1400px]:grid-cols-[minmax(0,1fr)_22rem]">
+                <div className="mt-7 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
                     <div className="min-w-0">
                         {member ? (
                             <MemberPanel
                                 key={member.id}
                                 member={member}
+                                scans={suggestions?.lend ?? []}
                                 highlight={highlight}
                                 onLent={setHighlight}
                             />
@@ -582,26 +696,39 @@ export default function Desk({
                                 title="Lend"
                                 description="Start with the member's card."
                                 id="lend"
+                                className="rounded-xl border bg-card p-5 lift sm:p-6"
                             >
-                                <FindMember find={find} matches={matches} />
+                                <FindMember
+                                    find={find}
+                                    matches={matches}
+                                    people={suggestions?.members ?? []}
+                                />
                             </Section>
                         )}
                     </div>
 
                     <aside
-                        className="order-first grid gap-8 border-b pb-8 min-[1400px]:order-none min-[1400px]:block min-[1400px]:space-y-8 min-[1400px]:border-b-0 min-[1400px]:border-l min-[1400px]:pb-0 min-[1400px]:pl-8 md:grid-cols-2"
+                        className="grid gap-6"
                         aria-label="Returns and today's activity"
                     >
                         <Section
                             title="Return"
                             description="No card needed. Holds are filled automatically."
                             id="return"
+                            className="rounded-xl border bg-card p-5 lift sm:p-6"
                         >
-                            <ReturnForm onResult={setReceipt} />
+                            <ReturnForm
+                                scans={suggestions?.return ?? []}
+                                onResult={setReceipt}
+                            />
                             {receipt && <ReturnReceipt result={receipt} />}
                         </Section>
 
-                        <Section title="Today at this library" id="activity">
+                        <Section
+                            title="Today at this library"
+                            id="activity"
+                            className="px-1"
+                        >
                             {activity.length === 0 ? (
                                 <p className="text-sm text-muted-foreground">
                                     Nothing lent or returned yet today.
@@ -611,11 +738,12 @@ export default function Desk({
                                     {activity.map((a) => (
                                         <li
                                             key={`${a.kind}-${a.id}`}
-                                            className="grid grid-cols-[3.25rem_1fr] gap-2 text-sm"
+                                            className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 text-sm"
                                         >
-                                            <span className="text-muted-foreground figures">
-                                                {formatMoment(a.at, 'time')}
-                                            </span>
+                                            <BookCover
+                                                title={a.title}
+                                                size="xs"
+                                            />
                                             <span className="min-w-0">
                                                 <span className="font-medium">
                                                     {a.kind === 'issued'
@@ -641,6 +769,9 @@ export default function Desk({
                                                         {a.member.name}
                                                     </Link>
                                                 </span>
+                                            </span>
+                                            <span className="self-start text-xs text-muted-foreground figures">
+                                                {formatMoment(a.at, 'time')}
                                             </span>
                                         </li>
                                     ))}

@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { CommandPalette } from '@/components/command-palette';
 import { MemberHeader } from '@/components/member-header';
 import { SkipLink } from '@/components/skip-link';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
@@ -19,6 +20,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
             <div className="flex min-h-svh flex-col">
                 <SkipLink />
                 <MemberHeader />
+                <CommandPalette />
                 <main id="main" tabIndex={-1} className="flex-1 outline-none">
                     {children}
                 </main>
@@ -26,5 +28,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
         );
     }
 
-    return <AppSidebarLayout>{children}</AppSidebarLayout>;
+    return (
+        <AppSidebarLayout>
+            <CommandPalette />
+            {children}
+        </AppSidebarLayout>
+    );
 }

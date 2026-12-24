@@ -24,7 +24,7 @@ class RouteRoleMatrixTest extends TestCase
 
     /** Signed-in routes open to every role. Their services decide whose records may be touched. */
     private const SHARED = [
-        'dashboard', 'catalogue.index', 'catalogue.show', 'loans.renew', 'holds.store', 'holds.destroy',
+        'dashboard', 'search', 'catalogue.index', 'catalogue.show', 'loans.renew', 'holds.store', 'holds.destroy',
         'profile.edit', 'profile.update', 'security.edit', 'user-password.update', 'settings',
         'two-factor.enable', 'two-factor.confirm', 'two-factor.disable', 'two-factor.qr-code',
         'two-factor.secret-key', 'two-factor.recovery-codes', 'two-factor.regenerate-recovery-codes',

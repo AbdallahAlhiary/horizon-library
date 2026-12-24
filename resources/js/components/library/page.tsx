@@ -25,7 +25,7 @@ export function PageHeader({
             )}
         >
             <div className="min-w-0 space-y-1">
-                <h1 className="text-2xl font-semibold tracking-[-0.015em] text-balance sm:text-[1.75rem]">
+                <h1 className="font-display text-[1.9rem] leading-[1.1] font-semibold tracking-[-0.025em] text-balance sm:text-[2.25rem]">
                     {title}
                 </h1>
                 {description && (
@@ -98,7 +98,10 @@ export function Section({
         >
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <div>
-                    <h2 id={headingId} className="text-base font-semibold">
+                    <h2
+                        id={headingId}
+                        className="font-display text-[1.15rem] font-semibold tracking-[-0.01em]"
+                    >
                         {title}
                     </h2>
                     {description && (
@@ -122,7 +125,7 @@ export function Panel({
     className?: string;
 }) {
     return (
-        <div className={cn('rounded-lg border bg-card', className)}>
+        <div className={cn('rounded-xl border bg-card lift', className)}>
             {children}
         </div>
     );
@@ -138,7 +141,7 @@ export function EmptyState({
     action?: ReactNode;
 }) {
     return (
-        <div className="rounded-lg border border-dashed px-6 py-6 text-center">
+        <div className="rounded-xl border border-dashed border-input px-6 py-8 text-center">
             <p className="font-medium">{title}</p>
             {children && (
                 <p className="mx-auto mt-1 max-w-[48ch] text-sm text-muted-foreground">

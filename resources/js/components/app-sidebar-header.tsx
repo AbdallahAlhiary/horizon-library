@@ -1,6 +1,8 @@
 import { router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { CommandButton } from '@/components/command-palette';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { desk } from '@/routes';
 
@@ -72,6 +74,10 @@ export function AppSidebarHeader() {
                     /
                 </kbd>
             </form>
+            <div className="ml-auto flex items-center gap-2">
+                <CommandButton />
+                <ThemeToggle />
+            </div>
         </header>
     );
 }

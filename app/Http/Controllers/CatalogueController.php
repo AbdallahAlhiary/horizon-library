@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Catalogue\Shelf;
 use App\Enums\CopyStatus;
 use App\Enums\HoldStatus;
 use App\Http\Presenters\Present;
@@ -22,7 +23,9 @@ class CatalogueController extends Controller
             'q' => ['nullable', 'string', 'max:120'],
             'subject' => ['nullable', 'integer'],
             'available' => ['nullable', 'boolean'],
+            'view' => ['nullable', 'in:covers,shelf'],
         ]);
+        $shelf = ($filters['view'] ?? 'covers') === 'shelf';
 
         $titles = Title::query()
             ->with(['authors', 'subjects', 'copies:id,title_id,status'])
@@ -30,8 +33,10 @@ class CatalogueController extends Controller
             ->search($filters['q'] ?? null)
             ->when($filters['subject'] ?? null, fn (Builder $q, $id) => $q->whereHas('subjects', fn (Builder $s) => $s->where('subjects.id', $id)))
             ->when($filters['available'] ?? false, fn (Builder $q) => $q->whereHas('copies', fn (Builder $c) => $c->where('status', CopyStatus::Available)))
+            // The shelf view stands books in call number order, as they are in the building.
+            ->when($shelf, fn (Builder $q) => $q->reorder()->orderByRaw('call_number nulls last'))
             ->when(blank($filters['q'] ?? null), fn (Builder $q) => $q->orderBy('title'))
-            ->paginate(24)
+            ->paginate($shelf ? 120 : 24)
             ->withQueryString()
             ->through(fn (Title $title) => Present::titleSummary($title));
 
@@ -41,6 +46,7 @@ class CatalogueController extends Controller
                 'q' => $filters['q'] ?? '',
                 'subject' => isset($filters['subject']) ? (int) $filters['subject'] : null,
                 'available' => (bool) ($filters['available'] ?? false),
+                'view' => $shelf ? 'shelf' : 'covers',
             ],
             'subjects' => Subject::query()->whereHas('titles')->orderBy('name')->get(['id', 'name']),
         ]);
@@ -74,6 +80,7 @@ class CatalogueController extends Controller
                 'copies' => $title->copies->map(fn ($c) => Present::copy($c, $staff))->all(),
             ],
             'mine' => $mine,
+            'neighbours' => Shelf::around($title),
             'queue' => $staff
                 ? Hold::query()->open()->where('title_id', $title->id)->with(['title.authors', 'member', 'copy'])
                     ->orderByRaw("status = 'ready' desc")->orderBy('placed_at')->orderBy('id')->get()

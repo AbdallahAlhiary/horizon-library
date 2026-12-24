@@ -12,7 +12,9 @@ void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'auth/login' || name === 'error':
+            case name === 'welcome' ||
+                name === 'auth/login' ||
+                name === 'error':
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
@@ -32,7 +34,7 @@ void createInertiaApp({
         );
     },
     progress: {
-        color: '#e3a33b',
+        color: '#f0a53a',
         delay: 200,
     },
 });

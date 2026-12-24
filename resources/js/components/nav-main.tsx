@@ -7,6 +7,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
 export function NavMain({ items, label }: { items: NavItem[]; label: string }) {
@@ -15,7 +16,7 @@ export function NavMain({ items, label }: { items: NavItem[]; label: string }) {
 
     return (
         <SidebarGroup className="px-2 py-1">
-            <SidebarGroupLabel className="text-[0.75rem] font-medium text-muted-foreground">
+            <SidebarGroupLabel className="text-[0.75rem] font-medium text-sidebar-foreground/75">
                 {label}
             </SidebarGroupLabel>
             <SidebarMenu>
@@ -30,7 +31,7 @@ export function NavMain({ items, label }: { items: NavItem[]; label: string }) {
                                 asChild
                                 isActive={active}
                                 tooltip={{ children: item.title }}
-                                className="relative data-[active=true]:font-semibold data-[active=true]:before:absolute data-[active=true]:before:inset-y-1.5 data-[active=true]:before:-left-2 data-[active=true]:before:w-[3px] data-[active=true]:before:rounded-full data-[active=true]:before:bg-sun"
+                                className="relative data-[active=true]:font-semibold data-[active=true]:before:absolute data-[active=true]:before:inset-y-1.5 data-[active=true]:before:-left-2 data-[active=true]:before:w-[3px] data-[active=true]:before:rounded-full data-[active=true]:before:bg-sun data-[active=true]:before:[view-transition-name:nav-marker]"
                             >
                                 <Link
                                     href={item.href}
@@ -41,6 +42,18 @@ export function NavMain({ items, label }: { items: NavItem[]; label: string }) {
                                         <item.icon aria-hidden="true" />
                                     )}
                                     <span>{item.title}</span>
+                                    {item.badge ? (
+                                        <span
+                                            className={cn(
+                                                'ml-auto rounded-full px-1.5 text-[0.7rem] leading-5 font-semibold figures',
+                                                item.urgent
+                                                    ? 'bg-[#ffb3a6] text-[#4a120b]'
+                                                    : 'bg-white/14 text-white',
+                                            )}
+                                        >
+                                            {item.badge}
+                                        </span>
+                                    ) : null}
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>

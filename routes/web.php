@@ -11,6 +11,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LoanRenewalController;
 use App\Http\Controllers\Member\NoticeController;
 use App\Http\Controllers\Member\PortalController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\Staff\AccountController;
 use App\Http\Controllers\Staff\CopyController;
 use App\Http\Controllers\Staff\DeskController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Staff\FinePaymentController;
 use App\Http\Controllers\Staff\HoldShelfController;
 use App\Http\Controllers\Staff\MemberController;
 use App\Http\Controllers\Staff\OverdueController;
+use App\Http\Controllers\Staff\OverviewController;
 use App\Http\Controllers\Staff\TitleController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +29,7 @@ Route::middleware(['auth', 'throttle:changes'])->group(function () {
     Route::get('dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
 
     // Everyone signed in: the catalogue, renewals and holds (services check whose they are).
+    Route::get('search', SearchController::class)->name('search');
     Route::get('catalogue', [CatalogueController::class, 'index'])->name('catalogue.index');
     Route::get('catalogue/{title}', [CatalogueController::class, 'show'])->name('catalogue.show');
     Route::post('loans/{loan}/renew', LoanRenewalController::class)->name('loans.renew');
@@ -39,6 +42,7 @@ Route::middleware(['auth', 'throttle:changes'])->group(function () {
     });
 
     Route::middleware('role:staff')->group(function () {
+        Route::get('overview', OverviewController::class)->name('overview');
         Route::get('desk', [DeskController::class, 'index'])->name('desk');
         Route::post('desk/checkout', [DeskController::class, 'checkout'])->name('desk.checkout');
         Route::post('desk/checkin', [DeskController::class, 'checkin'])->name('desk.checkin');

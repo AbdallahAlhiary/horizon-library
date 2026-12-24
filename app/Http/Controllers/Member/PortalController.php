@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Member;
 use App\Domain\Circulation\CirculationService;
 use App\Domain\Circulation\MemberStanding;
 use App\Domain\LibraryCalendar;
+use App\Domain\RuleViolation;
 use App\Enums\HoldStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Presenters\Present;
@@ -37,7 +38,7 @@ class PortalController extends Controller
             ],
             'loans' => $loans->map(fn (Loan $loan) => [
                 ...Present::loan($loan, $calendar),
-                'renew_refusal' => $circulation->whyNotRenewable($loan)?->getMessage(),
+                'renew_refusal' => self::toTheMember($circulation->whyNotRenewable($loan)),
             ])->all(),
             'holds' => Hold::query()->open()->where('member_id', $member->id)
                 ->with(['title.authors', 'member', 'copy'])
@@ -57,5 +58,15 @@ class PortalController extends Controller
                 ->with(['title.authors', 'member', 'copy'])->latest('closed_at')->limit(5)->get()
                 ->map(fn (Hold $h) => Present::hold($h))->all(),
         ]);
+    }
+
+    /** Refusals are written for the desk; about the member themselves, say it to them. */
+    private static function toTheMember(?RuleViolation $refusal): ?string
+    {
+        return match ($refusal?->reason) {
+            'overdue_items' => 'Bring back what is overdue first, then this can be renewed.',
+            'fines_owed' => 'Settle your late fees at the desk first, then this can be renewed.',
+            default => $refusal?->getMessage(),
+        };
     }
 }

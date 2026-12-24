@@ -34,6 +34,21 @@ class DemoSeedTest extends TestCase
         $this->assertTrue(User::query()->where('email', 'member@horizon.test')->exists());
     }
 
+    public function test_the_history_never_contradicts_itself(): void
+    {
+        $this->seed(DemoLibrarySeeder::class);
+
+        $twice = DB::table('loans')->join('copies', 'copies.id', '=', 'loans.copy_id')
+            ->groupBy('member_id', 'title_id')->havingRaw('count(*) > 1')->select('member_id', 'title_id')->get();
+        $this->assertCount(0, $twice, 'nobody borrows the same title twice');
+
+        $overlaps = DB::table('loans as a')->join('loans as b', fn ($j) => $j->on('a.copy_id', '=', 'b.copy_id')->on('a.id', '<', 'b.id'))
+            ->whereRaw('tstzrange(a.loaned_at, a.returned_at) && tstzrange(b.loaned_at, b.returned_at)')->count();
+        $this->assertSame(0, $overlaps, 'no copy is in two places at once');
+        $this->assertSame(0, DB::table('loans')->where('returned_at', '>', now())->count());
+        $this->assertGreaterThan(150, DB::table('loans')->whereNotNull('returned_at')->count(), 'enough history for the charts');
+    }
+
     public function test_it_refuses_to_seed_over_existing_accounts(): void
     {
         User::factory()->create();

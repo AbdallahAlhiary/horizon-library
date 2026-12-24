@@ -1,70 +1,22 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import { skyHour, Stars } from '@/components/charts/due-horizon';
 import InputError from '@/components/input-error';
+import { SpineFace, type SpineBook } from '@/components/library/shelf';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { home } from '@/routes';
 import { store } from '@/routes/login';
 
-type ShelfBook = { id: number; title: string; call_number: string };
 type Demo = {
     password: string;
     accounts: { role: string; email: string; name: string }[];
 } | null;
-
-const CLOTHS = [
-    '#6b2b2b',
-    '#1f4a39',
-    '#203158',
-    '#7d5a17',
-    '#3f4a57',
-    '#4c2c4d',
-    '#1d5059',
-    '#6f5236',
-];
-
-/** Spines on a shelf, standing on the horizon line. Heights vary like real books. */
-function Shelf({ books }: { books: ShelfBook[] }) {
-    return (
-        <div aria-hidden="true" className="relative">
-            <div className="flex items-end gap-[3px] px-1">
-                {books.map((book, i) => {
-                    const height = 220 + ((book.id * 37) % 90);
-                    const width = 30 + ((book.id * 13) % 16);
-
-                    return (
-                        <div
-                            key={book.id}
-                            className="shelf-spine relative flex shrink-0 flex-col items-center justify-between rounded-t-[2px] pt-4 pb-3 text-[#f6efe4]"
-                            style={{
-                                height,
-                                width,
-                                backgroundColor:
-                                    CLOTHS[(book.id * 7) % CLOTHS.length],
-                                animationDelay: `${120 + i * 45}ms`,
-                            }}
-                        >
-                            <span className="absolute inset-x-0 top-2 h-px bg-current opacity-35" />
-                            <span className="font-book text-[0.78rem] leading-none whitespace-nowrap [writing-mode:vertical-rl]">
-                                {book.title.length > 30
-                                    ? `${book.title.slice(0, 28)}…`
-                                    : book.title}
-                            </span>
-                            <span className="rounded-[1px] bg-[#f7f5ef] px-0.5 py-1 text-[0.5rem] font-semibold text-[#1a1f2b] [writing-mode:vertical-rl]">
-                                {book.call_number.split(' ')[0]}
-                            </span>
-                        </div>
-                    );
-                })}
-            </div>
-            <div className="h-[3px] rounded-full bg-[#f4f5f7]/85" />
-        </div>
-    );
-}
 
 export default function Login({
     status,
@@ -72,9 +24,10 @@ export default function Login({
     demo = null,
 }: {
     status?: string;
-    shelf?: ShelfBook[];
+    shelf?: SpineBook[];
     demo?: Demo;
 }) {
+    const { library } = usePage().props;
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
@@ -82,30 +35,45 @@ export default function Login({
         <>
             <Head title="Sign in" />
             <div className="grid min-h-svh lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
-                <aside className="relative hidden overflow-hidden bg-[#1a1f2b] text-[#f4f5f7] lg:flex lg:flex-col lg:justify-between lg:p-12">
-                    <div className="flex items-center gap-3">
-                        <AppLogoIcon className="size-9 [&_rect]:fill-[#262c3b]" />
-                        <span className="text-lg font-semibold tracking-[-0.01em]">
+                <aside
+                    className="sky relative isolate hidden overflow-hidden lg:flex lg:flex-col lg:justify-between"
+                    data-hour={skyHour(library.timezone)}
+                >
+                    <Stars />
+                    <Link
+                        href={home()}
+                        className="relative m-10 flex items-center gap-3 self-start rounded-md focus-visible:outline-white"
+                    >
+                        <AppLogoIcon className="size-9" />
+                        <span className="font-display text-lg font-semibold tracking-[-0.02em]">
                             Horizon Library
                         </span>
-                    </div>
-                    <div className="relative overflow-hidden pt-24">
+                    </Link>
+                    <div aria-hidden="true" className="relative pt-24">
                         {/* The sun half-risen behind the shelf; the shelf edge is the horizon. */}
-                        <div
-                            className="absolute bottom-0 left-1/2 size-[26rem] translate-x-[-30%] translate-y-1/2 rounded-full"
-                            style={{
-                                background:
-                                    'radial-gradient(circle, #f0b44c 0%, #e3a33b 52%, rgb(227 163 59 / 0.3) 63%, transparent 71%)',
-                            }}
-                        />
-                        <div className="relative flex justify-center">
-                            <Shelf books={shelf} />
+                        <div className="absolute inset-x-0 top-0 bottom-20 overflow-hidden">
+                            <div
+                                className="sun-rise absolute bottom-0 left-1/2 size-[28rem] -translate-x-1/3 translate-y-1/2 rounded-full"
+                                style={{
+                                    background:
+                                        'radial-gradient(circle, #ffe0a0 0%, #f7b653 42%, rgb(240 165 58 / .35) 54%, transparent 70%)',
+                                }}
+                            />
                         </div>
+                        <div className="relative flex items-end justify-center gap-[3px] overflow-hidden">
+                            {shelf.map((book, i) => (
+                                <SpineFace
+                                    key={book.id}
+                                    book={{ ...book, in: true }}
+                                    className="shelf-spine"
+                                    style={{
+                                        animationDelay: `${120 + i * 45}ms`,
+                                    }}
+                                />
+                            ))}
+                        </div>
+                        <div className="h-20 bg-[#0a0e26]" />
                     </div>
-                    <p className="max-w-[40ch] font-book text-[1.35rem] leading-snug text-[#f4f5f7]/90">
-                        Lending, holds and fines for a neighbourhood library,
-                        kept honest by the rules on the desk.
-                    </p>
                 </aside>
 
                 <main
@@ -119,7 +87,7 @@ export default function Login({
                                 Horizon Library
                             </span>
                         </div>
-                        <h1 className="text-[1.75rem] font-semibold tracking-[-0.015em]">
+                        <h1 className="font-display text-[2.2rem] font-semibold tracking-[-0.03em]">
                             Sign in
                         </h1>
                         <p className="mt-1 text-[0.95rem] text-muted-foreground">

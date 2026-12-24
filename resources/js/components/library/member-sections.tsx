@@ -163,7 +163,7 @@ export function LoansTable({
             <EmptyState title="Nothing on loan">
                 {mode === 'member'
                     ? 'Find something in the catalogue and borrow it at the desk.'
-                    : 'Scan an item above to lend it.'}
+                    : 'This member has nothing out.'}
             </EmptyState>
         );
     }

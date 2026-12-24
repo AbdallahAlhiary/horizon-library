@@ -38,7 +38,7 @@ export async function signIn(page: Page, role: Role, fresh = false) {
     const cookies = fresh ? null : saved(role);
     if (cookies) {
         await page.context().addCookies(cookies);
-        await page.goto('/');
+        await page.goto('/dashboard');
         if (!page.url().includes('/login')) {
             await expect(page.locator('h1').first()).toBeVisible();
             return;

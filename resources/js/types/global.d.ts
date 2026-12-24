@@ -14,6 +14,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            staff_waiting: { hold_shelf: number; overdue: number } | null;
             library: {
                 timezone: string;
                 currency: string;

@@ -24,6 +24,37 @@ final class DemoAccounts
         return (bool) config('library.demo_mode');
     }
 
+    /**
+     * What a visitor needs to sign in to the public demo, or null when the
+     * accounts are not meant to be listed.
+     *
+     * @return array{password: string, accounts: list<array{role: string, email: string, name: string}>}|null
+     */
+    public static function signIn(): ?array
+    {
+        $password = self::password();
+        if (! config('library.show_demo_accounts') || $password === null) {
+            return null;
+        }
+
+        return [
+            'password' => $password,
+            'accounts' => [
+                ['role' => 'Member', 'email' => 'member@horizon.test', 'name' => 'Layla Nasser'],
+                ['role' => 'Librarian', 'email' => 'librarian@horizon.test', 'name' => 'Omar Khalil'],
+                ['role' => 'Administrator', 'email' => 'admin@horizon.test', 'name' => 'Rana Haddad'],
+            ],
+        ];
+    }
+
+    /** The seeder's password: DEMO_PASSWORD, or "password" outside production. */
+    private static function password(): ?string
+    {
+        $password = config('library.demo_password');
+
+        return is_string($password) && $password !== '' ? $password : (app()->isProduction() ? null : 'password');
+    }
+
     public static function isProtected(?User $user): bool
     {
         return self::enabled() && $user !== null && in_array(mb_strtolower($user->email), self::EMAILS, true);

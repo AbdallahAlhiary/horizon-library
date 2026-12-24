@@ -4,8 +4,8 @@ import {
     accruingOn,
     FinesList,
     HoldsList,
-    LoansTable,
 } from '@/components/library/member-sections';
+import { LoanCards } from '@/components/library/loan-cards';
 import { Facts, Page, Section } from '@/components/library/page';
 import { RuleNotice } from '@/components/library/rule-notice';
 import { Button } from '@/components/ui/button';
@@ -94,11 +94,11 @@ function NeedsAttention({
                 <li
                     key={item.key}
                     className={cn(
-                        'rounded-md border-l-[3px] px-4 py-2.5 text-[0.95rem]',
-                        item.tone === 'ready' && 'border-l-ready bg-ready-soft',
+                        'rounded-lg px-4 py-3 text-[0.95rem] font-medium',
+                        item.tone === 'ready' && 'bg-ready-soft text-ready',
                         item.tone === 'overdue' &&
-                            'border-l-overdue bg-overdue-soft',
-                        item.tone === 'soon' && 'border-l-soon bg-soon-soft',
+                            'bg-overdue-soft text-overdue',
+                        item.tone === 'soon' && 'bg-soon-soft text-soon',
                     )}
                 >
                     {item.text}
@@ -128,7 +128,7 @@ export default function Portal({
             <Page>
                 <header className="flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <h1 className="text-[1.75rem] font-semibold tracking-[-0.015em]">
+                        <h1 className="font-display text-[2.25rem] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-[2.75rem]">
                             My library
                         </h1>
                         <p className="text-muted-foreground">
@@ -165,7 +165,7 @@ export default function Portal({
                     />
                 </div>
 
-                <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
+                <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
                     <div className="min-w-0 space-y-10">
                         <Section
                             title="On loan"
@@ -176,7 +176,7 @@ export default function Portal({
                                     : undefined
                             }
                         >
-                            <LoansTable loans={loans} mode="member" />
+                            <LoanCards loans={loans} />
                         </Section>
                         <Section title="Holds" id="holds">
                             <HoldsList holds={holds} mode="member" />
@@ -208,7 +208,7 @@ export default function Portal({
                         </Section>
                         {history.length > 0 && (
                             <Section title="Recently returned" id="history">
-                                <ul className="grid grid-cols-3 gap-4 sm:grid-cols-5">
+                                <ul className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5">
                                     {history.map((l) => (
                                         <li key={l.id}>
                                             <Link
@@ -241,7 +241,7 @@ export default function Portal({
                         )}
                     </div>
 
-                    <aside className="space-y-10 lg:border-l lg:pl-8">
+                    <aside className="space-y-10">
                         <Section
                             title={
                                 unread ? `Notices (${unread} new)` : 'Notices'
