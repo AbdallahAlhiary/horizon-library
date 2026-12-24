@@ -49,6 +49,17 @@ class DemoSeedTest extends TestCase
         $this->assertGreaterThan(150, DB::table('loans')->whereNotNull('returned_at')->count(), 'enough history for the charts');
     }
 
+    public function test_a_demo_rebuilt_at_night_still_shows_a_library_open_by_day(): void
+    {
+        $this->travelTo('2026-12-23 23:40:00'); // 02:40 in Amman
+        $this->seed(DemoLibrarySeeder::class);
+
+        $hours = DB::table('loans')->selectRaw("extract(hour from loaned_at at time zone 'Asia/Amman')::int as hour")->distinct()->pluck('hour');
+        $this->assertGreaterThanOrEqual(9, $hours->min());
+        $this->assertLessThanOrEqual(18, $hours->max());
+        $this->assertSame(0, DB::table('loans')->where('loaned_at', '>', now())->count());
+    }
+
     public function test_it_refuses_to_seed_over_existing_accounts(): void
     {
         User::factory()->create();

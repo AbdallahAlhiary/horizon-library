@@ -199,6 +199,13 @@
         @apply border-border outline-ring/50;
     }
 
+    /* Slim scrollbars in the page's own colours, for systems that always show them. */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, currentColor 28%, transparent)
+            transparent;
+    }
+
     html,
     body {
         @apply bg-background text-foreground;

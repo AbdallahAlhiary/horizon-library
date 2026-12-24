@@ -3,7 +3,7 @@
 Every check below runs in GitHub Actions on each push to `main` and on pull
 requests (`.github/workflows/tests.yml`), on PHP 8.4 and PostgreSQL 18.
 
-## Backend: 198 tests
+## Backend: 199 tests
 
 ```sh
 php artisan test

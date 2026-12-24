@@ -133,7 +133,7 @@ finds it more than an hour stale, so a host that sleeps still catches up.
 ## Tests and checks
 
 ```bash
-php artisan test              # 198 unit, feature and concurrency tests (PostgreSQL)
+php artisan test              # 199 unit, feature and concurrency tests (PostgreSQL)
 vendor/bin/phpstan analyse    # static analysis, level 7
 vendor/bin/pint --test        # PHP style
 npm run check && npm run types:check

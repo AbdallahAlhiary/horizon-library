@@ -387,8 +387,13 @@ class DemoLibrarySeeder extends Seeder
         return ($copies->firstWhere('status', CopyStatus::OnLoan) ?? $copies->firstWhere('status', CopyStatus::Available))->barcode;
     }
 
+    /** Act at a moment in the past, moved into opening hours when the demo is rebuilt at night. */
     private function at(CarbonImmutable $moment, \Closure $work): void
     {
+        $local = $moment->setTimezone((string) config('library.timezone'));
+        if ($local->hour < 9 || $local->hour > 18) {
+            $moment = $local->setTime(14, $local->minute)->setTimezone($moment->getTimezone());
+        }
         Carbon::setTestNow($moment);
         $work();
     }
