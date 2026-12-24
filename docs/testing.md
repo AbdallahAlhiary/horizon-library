@@ -53,7 +53,9 @@ scripts/e2e.sh webkit                # one browser
 PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:v1.65.2-noble scripts/e2e.sh
 ```
 
-Playwright drives the real app with fresh demo data for each browser. The
+Playwright drives the real app with fresh demo data for each browser. Set
+`DEMO_MODE=true` and `DEMO_SHOW_ACCOUNTS=true` in `.env` first, so the welcome
+page offers its one-press entry. The
 tests cover the desk (lending, returns, the hold shelf), payments and waivers,
 holds from the member portal, the welcome page's one-press entry, quick search,
 the overview charts by keyboard and as tables, the bookshelves, role boundaries through real pages, keyboard-only

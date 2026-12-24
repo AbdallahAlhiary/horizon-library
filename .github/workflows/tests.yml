@@ -133,6 +133,9 @@ jobs:
           --health-retries 10
 
     env:
+      # The welcome page offers one-press entry only on a public demo.
+      DEMO_MODE: 'true'
+      DEMO_SHOW_ACCOUNTS: 'true'
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
